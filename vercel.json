@@ -1,6 +1,8 @@
 {
   "buildCommand": "pnpm run build",
-  "outputDirectory": "dist-demo",
+  "outputDirectory": "dist-site",
   "installCommand": "pnpm install",
-  "framework": "vite"
+  "framework": "vite",
+  "cleanUrls": true,
+  "trailingSlash": false
 }

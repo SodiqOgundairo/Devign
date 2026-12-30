@@ -1,0 +1,87 @@
+# Devign
+
+> React component library built on Radix, Tailwind CSS v4 and Motion. MIT licence. Needs React 18 or 19 and Tailwind CSS v4.
+
+## Set up
+
+1. `npm install devign`
+2. In your CSS: `@import "tailwindcss";` then `@import "devign/theme.css";`
+3. `import { Button } from "devign"`
+
+- Next.js server components: import `cn` from `devign/utils` and `buttonVariants` from `devign/variants`.
+- Dark mode: put the class `dark` on the html element.
+- Rebrand: override `--brand-500`, `--brand-900`, `--accent-500` and `--radius` in `:root`, after the import.
+
+## Docs
+
+- Every component has a page at `https://devign.gr8qm.com/components/<name>` with running examples, code and props.
+- [README](https://raw.githubusercontent.com/SodiqOgundairo/Devign/main/README.md): set-up, props and examples
+- [Theming](https://raw.githubusercontent.com/SodiqOgundairo/Devign/main/docs/THEMING.md): every token
+- [Changelog](https://raw.githubusercontent.com/SodiqOgundairo/Devign/main/docs/CHANGELOG.md)
+
+## Components
+
+Each file is its own entry, for example `devign/button`.
+
+- `devign/accordion`: Accordion, AccordionContent, AccordionItem, AccordionTrigger
+- `devign/alert-dialog`: AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger
+- `devign/alert`: Alert, AlertDescription, AlertTitle
+- `devign/animated-number`: AnimatedNumber
+- `devign/avatar-group`: AvatarGroup
+- `devign/avatar`: Avatar, AvatarFallback, AvatarImage
+- `devign/badge`: Badge, StatusBadge
+- `devign/breadcrumbs`: Breadcrumbs
+- `devign/button`: Button, IconButton
+- `devign/calendar`: Calendar
+- `devign/card`: Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, StatCard
+- `devign/checkbox`: Checkbox
+- `devign/choice-field`: CheckboxField, CheckboxGroup, SwitchField
+- `devign/collapsible`: Collapsible, CollapsibleContent, CollapsibleTrigger
+- `devign/combobox`: Combobox
+- `devign/confirm-dialog`: ConfirmDialog
+- `devign/context-menu`: ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger
+- `devign/copy-button`: CopyButton, CopyableValue
+- `devign/currency-input`: CurrencyInput
+- `devign/date-picker`: DatePicker
+- `devign/date-range-picker`: DateRangePicker
+- `devign/date-time-picker`: DateTimePicker
+- `devign/detail-list`: DetailItem, DetailList
+- `devign/dialog`: Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger
+- `devign/drawer`: Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerOverlay, DrawerTrigger
+- `devign/dropdown-menu`: DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger
+- `devign/empty-state`: EmptyState
+- `devign/file-dropzone`: FileDropzone
+- `devign/hover-card`: HoverCard, HoverCardContent, HoverCardTrigger
+- `devign/hoverable`: Hoverable
+- `devign/info-tip`: InfoTip
+- `devign/input-otp`: InputOTP
+- `devign/input`: FormField, Input, Label, Textarea
+- `devign/kbd`: Kbd, Shortcut
+- `devign/layout`: Container, Divider, Grid, Stack
+- `devign/number-input`: NumberInput
+- `devign/pagination`: Pagination
+- `devign/password-input`: PasswordInput
+- `devign/popover`: Popover, PopoverContent, PopoverTrigger
+- `devign/progress`: Progress
+- `devign/radio-card`: RadioCard
+- `devign/radio-group`: RadioGroup, RadioGroupItem
+- `devign/scroll-area`: ScrollArea
+- `devign/search-input`: SearchInput
+- `devign/segmented-control`: SegmentedControl
+- `devign/select`: Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue
+- `devign/separator`: Separator
+- `devign/skeleton`: Skeleton, SkeletonAvatar, SkeletonCard, SkeletonTable, SkeletonText
+- `devign/slider`: Slider
+- `devign/spinner`: LoadingOverlay, Spinner
+- `devign/stepper`: Stepper
+- `devign/switch`: Switch
+- `devign/table`: Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow
+- `devign/tabs`: Tabs, TabsContent, TabsList, TabsTrigger
+- `devign/tags-input`: TagsInput
+- `devign/time-picker`: TimePicker
+- `devign/toast`: Toast, ToastAction, ToastClose, ToastDescription, ToastProvider, ToastTitle, ToastViewport
+- `devign/toaster`: Toaster
+- `devign/toggle`: Toggle, ToggleGroup, ToggleGroupItem
+- `devign/tooltip`: Tooltip, TooltipContent, TooltipProvider, TooltipTrigger
+- `devign/typography`: Blockquote, Code, Heading, Lead, Text
+- `devign/visually-hidden`: VisuallyHidden

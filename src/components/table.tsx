@@ -1,5 +1,6 @@
 import * as React from "react";
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
+import { useScrolls } from "../lib/use-scroll-focus";
 import { cn } from "../lib/utils";
 
 const Table = React.forwardRef<
@@ -8,15 +9,29 @@ const Table = React.forwardRef<
     /** className for the scroll container (e.g. `max-h-64` to enable a sticky header). */
     containerClassName?: string;
   }
->(({ className, containerClassName, ...props }, ref) => (
-  <div className={cn("relative w-full overflow-auto", containerClassName)}>
-    <table
-      ref={ref}
-      className={cn("w-full caption-bottom text-sm", className)}
-      {...(props as any)}
-    />
-  </div>
-));
+>(({ className, containerClassName, ...props }, ref) => {
+  const container = React.useRef<HTMLDivElement>(null);
+  // Focusable only while it scrolls, so the arrow keys can scroll it.
+  const scrolls = useScrolls(container);
+
+  return (
+    <div
+      ref={container}
+      tabIndex={scrolls ? 0 : undefined}
+      className={cn(
+        "relative w-full overflow-auto",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+        containerClassName,
+      )}
+    >
+      <table
+        ref={ref}
+        className={cn("w-full caption-bottom text-sm", className)}
+        {...(props as any)}
+      />
+    </div>
+  );
+});
 Table.displayName = "Table";
 
 const TableHeader = React.forwardRef<
@@ -70,7 +85,8 @@ const TableRow = React.forwardRef<
     ref={ref}
     className={cn(
       "border-b border-border transition-colors",
-      hover && "hover:bg-muted/50 cursor-pointer",
+      hover && "hover:bg-muted/50",
+      props.onClick && "cursor-pointer",
       "data-[state=selected]:bg-muted",
       className,
     )}
@@ -81,8 +97,16 @@ TableRow.displayName = "TableRow";
 
 export type SortDirection = "asc" | "desc";
 
+// Opaque, so the columns passing underneath do not show through.
+const stickyColumn = {
+  left: "sticky left-0 z-10 bg-card",
+  right: "sticky right-0 z-10 bg-card",
+};
+
 export interface TableHeadProps
   extends React.ThHTMLAttributes<HTMLTableCellElement> {
+  /** Keeps the column in view while the table scrolls sideways. */
+  sticky?: "left" | "right";
   /** Render a sort affordance and make the header interactive. */
   sortable?: boolean;
   /** Current sort direction for this column, or false when not sorted by it. */
@@ -93,7 +117,7 @@ export interface TableHeadProps
 
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
   (
-    { className, sortable = false, sortDirection = false, onSort, children, ...props },
+    { className, sticky, sortable = false, sortDirection = false, onSort, children, ...props },
     ref,
   ) => {
     if (!sortable) {
@@ -102,6 +126,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
           ref={ref}
           className={cn(
             "h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+            sticky && stickyColumn[sticky],
             className,
           )}
           {...(props as any)}
@@ -126,10 +151,11 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
             ? "ascending"
             : sortDirection === "desc"
               ? "descending"
-              : "none"
+              : undefined
         }
         className={cn(
           "h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+          sticky && stickyColumn[sticky],
           className,
         )}
         {...(props as any)}
@@ -146,6 +172,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
         >
           {children}
           <SortIcon
+            aria-hidden="true"
             className={cn("h-3.5 w-3.5", !sortDirection && "opacity-50")}
           />
         </button>
@@ -155,13 +182,21 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
 );
 TableHead.displayName = "TableHead";
 
-const TableCell = React.forwardRef<
-  HTMLTableCellElement,
-  React.TdHTMLAttributes<HTMLTableCellElement>
->(({ className, ...props }, ref) => (
+export interface TableCellProps
+  extends React.TdHTMLAttributes<HTMLTableCellElement> {
+  /** Keeps the column in view while the table scrolls sideways. */
+  sticky?: "left" | "right";
+}
+
+const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
+  ({ className, sticky, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("p-2 align-middle [&:has([role=checkbox])]:pr-0", className)}
+    className={cn(
+      "p-2 align-middle [&:has([role=checkbox])]:pr-0",
+      sticky && stickyColumn[sticky],
+      className,
+    )}
     {...(props as any)}
   />
 ));

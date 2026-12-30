@@ -1,6 +1,8 @@
 import * as React from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Check, ChevronDown, Loader2, Search, X } from "lucide-react";
+import { useFieldControl } from "../lib/field";
+import type { TriggerAttributes } from "../lib/picker";
 import { cn } from "../lib/utils";
 
 /**
@@ -20,7 +22,7 @@ export interface ComboboxOption {
   disabled?: boolean;
 }
 
-export interface ComboboxProps {
+export interface ComboboxProps extends Omit<TriggerAttributes, "className"> {
   options: ComboboxOption[];
   /** Controlled value. `string` for single, `string[]` for multiple. */
   value?: string | string[];
@@ -38,6 +40,8 @@ export interface ComboboxProps {
   /** Show a loading state in the search row and empty list. */
   loading?: boolean;
   disabled?: boolean;
+  /** Submits the value with a form; one entry per choice when `multiple`. */
+  name?: string;
   /** Trigger placeholder when nothing is selected. */
   placeholder?: string;
   searchPlaceholder?: string;
@@ -81,6 +85,9 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       contentClassName,
       align = "start",
       renderTrigger,
+      name,
+      onKeyDown,
+      ...triggerProps
     },
     ref,
   ) => {
@@ -93,6 +100,8 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
     const [open, setOpen] = React.useState(false);
     const [query, setQuery] = React.useState("");
     const [highlight, setHighlight] = React.useState(0);
+    const listId = React.useId();
+    const field = useFieldControl(triggerProps);
     const listRef = React.useRef<HTMLDivElement>(null);
 
     const commitValue = (next: string[]) => {
@@ -140,9 +149,13 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       return arr;
     }, [grouped]);
 
+    // Start on the current choice, or the first option that can be picked.
     React.useEffect(() => {
-      setHighlight(0);
-    }, [query, open]);
+      const chosen = query ? -1 : flatList.findIndex((o) => selectedValues.includes(o.value) && !o.disabled);
+      setHighlight(Math.max(0, chosen >= 0 ? chosen : flatList.findIndex((o) => !o.disabled)));
+      // Only when the list opens or changes, not on every selection.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [query, open, options]);
 
     // Keep the highlighted option in view during keyboard navigation.
     React.useEffect(() => {
@@ -178,7 +191,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         moveHighlight(-1);
-      } else if (e.key === "Enter") {
+      } else if (e.key === "Enter" || (e.key === " " && !searchable)) {
         e.preventDefault();
         const opt = flatList[highlight];
         if (opt) handleSelect(opt);
@@ -228,6 +241,9 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       );
     };
 
+    const optionId = (i: number) => `${listId}-${i}`;
+    const activeId = flatList.length > 0 ? optionId(highlight) : undefined;
+
     // Tracks the cumulative render position so it lines up with flatList/highlight.
     let renderIndex = -1;
 
@@ -244,30 +260,51 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
             ref={ref}
             type="button"
             role="combobox"
+            aria-haspopup="listbox"
+            // A combobox is not named by its contents. With no label at all,
+            // the placeholder is better than nothing.
+            aria-label={field.id ? undefined : placeholder}
+            {...triggerProps}
+            {...field}
             aria-expanded={open}
+            aria-controls={open ? listId : undefined}
+            onKeyDown={(e) => {
+              onKeyDown?.(e);
+              if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+                e.preventDefault();
+                setOpen(true);
+              }
+            }}
             disabled={disabled}
             className={cn(
               "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm",
               "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1",
               "disabled:cursor-not-allowed disabled:opacity-50",
+              "aria-[invalid=true]:border-error",
+              multiple && "h-auto min-h-10",
               className,
             )}
           >
             <span className="flex min-w-0 flex-1 items-center text-left">
               {triggerContent()}
             </span>
-            <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+            <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 opacity-50" />
           </button>
         </PopoverPrimitive.Trigger>
+        {name &&
+          (multiple ? selectedValues : [selectedValues[0] ?? ""]).map((v) => (
+            <input key={v} type="hidden" name={name} value={v} disabled={disabled} />
+          ))}
         <PopoverPrimitive.Portal>
           <PopoverPrimitive.Content
             align={align}
             sideOffset={4}
             onOpenAutoFocus={(e) => {
-              if (searchable) e.preventDefault();
+              e.preventDefault();
+              if (!searchable) listRef.current?.focus();
             }}
             className={cn(
-              "z-popover w-[var(--radix-popover-trigger-width)] min-w-[12rem] overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-md",
+              "z-popover z-[var(--z-popover,300)] w-[var(--radix-popover-trigger-width)] min-w-[12rem] overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-md",
               "data-[state=open]:animate-in data-[state=closed]:animate-out",
               "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
               "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
@@ -283,6 +320,12 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
                 )}
                 <input
                   autoFocus
+                  role="combobox"
+                  aria-label={searchPlaceholder}
+                  aria-expanded="true"
+                  aria-autocomplete="list"
+                  aria-controls={listId}
+                  aria-activedescendant={activeId}
                   value={query}
                   onChange={(e) => handleQueryChange(e.target.value)}
                   onKeyDown={handleKeyDown}
@@ -293,18 +336,28 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
             )}
             <div
               ref={listRef}
+              id={listId}
               role="listbox"
-              className="max-h-72 overflow-y-auto p-1"
+              aria-multiselectable={multiple || undefined}
+              aria-label={placeholder}
+              tabIndex={searchable ? undefined : -1}
+              aria-activedescendant={searchable ? undefined : activeId}
+              onKeyDown={searchable ? undefined : handleKeyDown}
+              className="max-h-72 overflow-y-auto p-1 outline-none"
             >
               {flatList.length === 0 ? (
-                <div className="py-6 text-center text-sm text-muted-foreground">
+                <div role="status" className="py-6 text-center text-sm text-muted-foreground">
                   {loading ? "Loading..." : emptyText}
                 </div>
               ) : (
                 Array.from(grouped.entries()).map(([groupName, items]) => (
-                  <div key={groupName || "__ungrouped"}>
+                  <div
+                    key={groupName || "__ungrouped"}
+                    role={groupName ? "group" : undefined}
+                    aria-label={groupName || undefined}
+                  >
                     {groupName && (
-                      <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                      <div aria-hidden="true" className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
                         {groupName}
                       </div>
                     )}
@@ -316,7 +369,9 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
                       return (
                         <div
                           key={o.value}
+                          id={optionId(idx)}
                           role="option"
+                          aria-disabled={o.disabled || undefined}
                           aria-selected={isSelected}
                           data-active={isActive ? "true" : undefined}
                           onPointerEnter={() => setHighlight(idx)}

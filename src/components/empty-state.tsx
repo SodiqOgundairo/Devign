@@ -1,5 +1,6 @@
-import { motion } from "motion/react";
+import { motion } from "../lib/motion";
 import * as React from "react";
+import { useAnimated } from "../lib/config";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import type { GlassLevel } from "./card";
@@ -15,10 +16,10 @@ export interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
   icon?: React.ReactNode;
   title: string;
   description?: string;
-  action?: {
-    label: string;
-    onClick: () => void;
-  };
+  /** A single button, or any content (links, several buttons, badges). */
+  action?: { label: string; onClick: () => void } | React.ReactElement;
+  /** "card" (default) is a bordered box; "plain" has no surface of its own. */
+  variant?: "card" | "plain";
   /** Glass intensity. Default: no glass. */
   glass?: GlassLevel | false;
   /** Disable entrance animations. Default: true. */
@@ -26,14 +27,23 @@ export interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
-  ({ className, icon, title, description, action, glass, animated = true, ...props }, ref) => {
+  ({ className, icon, title, description, action, variant = "card", glass, animated: animatedProp, ...props }, ref) => {
+    const animated = useAnimated(animatedProp);
+    const actionNode =
+      action && (React.isValidElement(action) ? (
+        action
+      ) : (
+        <Button type="button" onClick={(action as { onClick: () => void }).onClick} variant="primary">
+          {(action as { label: string }).label}
+        </Button>
+      ));
     const resolvedGlass = glass ? glass : null;
 
     const wrapperClasses = cn(
       "flex flex-col items-center justify-center text-center p-8 rounded-xl",
       resolvedGlass
         ? glassClasses[resolvedGlass]
-        : "bg-card text-card-foreground border border-border",
+        : variant === "card" && "bg-card text-card-foreground border border-border",
       className,
     );
 
@@ -46,11 +56,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
         {description && (
           <p className="text-sm text-muted-foreground mb-6 max-w-md">{description}</p>
         )}
-        {action && (
-          <Button onClick={action.onClick} variant="primary">
-            {action.label}
-          </Button>
-        )}
+        {actionNode}
       </>
     );
 
@@ -72,9 +78,9 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
       >
         {icon && (
           <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.1 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.1 }}
             className="mb-4 text-muted-foreground"
           >
             {icon}
@@ -104,9 +110,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
           >
-            <Button onClick={action.onClick} variant="primary">
-              {action.label}
-            </Button>
+            {actionNode}
           </motion.div>
         )}
       </motion.div>

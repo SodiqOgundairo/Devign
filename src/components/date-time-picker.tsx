@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "../lib/utils";
+import { formatDisplay } from "../lib/time";
 import { type CalendarProps } from "./calendar";
 import { DatePicker, type DatePickerProps } from "./date-picker";
 import { TimePicker } from "./time-picker";
@@ -31,6 +32,14 @@ export interface DateTimePickerProps
   disabled?: boolean;
   inputSize?: "sm" | "default" | "lg";
   className?: string;
+  /** Id of the date field, for <label htmlFor>. */
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  /** Name of the time field. Default: "Time". */
+  timeLabel?: string;
+  /** Shows a Clear button while a date is set. */
+  onClear?: () => void;
   /** Layout of the two fields. Default: "row". */
   layout?: "row" | "stack";
 }
@@ -49,9 +58,19 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
   inputSize = "default",
   className,
   layout = "row",
+  id,
+  "aria-describedby": describedBy,
+  "aria-invalid": invalid,
+  timeLabel = "Time",
+  onClear,
   ...calendarProps
 }) => {
+  const timeId = React.useId();
   const timeString = value ? `${pad(value.getHours())}:${pad(value.getMinutes())}` : undefined;
+
+  const timeText = value
+    ? formatDisplay(value.getHours(), value.getMinutes(), use24Hour ?? false)
+    : (timePlaceholder ?? "Select time");
 
   const handleDate = (date: Date) => {
     const next = new Date(date);
@@ -83,6 +102,10 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
         inputSize={inputSize}
         placeholder={datePlaceholder}
         className="flex-1"
+        id={id}
+        aria-describedby={describedBy}
+        aria-invalid={invalid}
+        onClear={onClear}
         {...calendarProps}
       />
       <TimePicker
@@ -93,6 +116,10 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
         disabled={disabled}
         inputSize={inputSize}
         placeholder={timePlaceholder}
+        id={`${timeId}-time`}
+        // The name repeats what is on the button, for people who use their voice.
+        aria-label={`${timeLabel}: ${timeText}`}
+        aria-invalid={invalid}
         className={layout === "row" ? "w-40" : undefined}
       />
     </div>

@@ -1,119 +1,22 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
-import { motion, type HTMLMotionProps } from "motion/react";
+import { Slot, Slottable } from "@radix-ui/react-slot";
+import type { VariantProps } from "class-variance-authority";
+import { type HTMLMotionProps } from "motion/react";
+import { motion } from "../lib/motion";
 import { Loader2 } from "lucide-react";
+import { useAnimated } from "../lib/config";
+import { buttonVariants } from "../lib/button-variants";
 import { cn } from "../lib/utils";
 
-/**
- * Button variants — glass is no longer forced on outline/ghost variants.
- * Outline uses transparent bg + border, ghost uses transparent bg.
- * Both are fully Tailwind-composable without needing `!` overrides.
- */
-const buttonVariants = cva(
-  [
-    "inline-flex items-center justify-center gap-2",
-    "whitespace-nowrap rounded-xl text-sm font-medium",
-    "transition-all duration-250",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-    "disabled:pointer-events-none disabled:opacity-50",
-    "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-    "relative overflow-hidden",
-  ],
-  {
-    variants: {
-      variant: {
-        // Filled variants
-        primary: [
-          "bg-primary text-primary-foreground",
-          "hover:bg-primary/90 hover:shadow-primary",
-          "active:scale-95",
-        ],
-        secondary: [
-          "bg-secondary text-secondary-foreground",
-          "hover:bg-secondary/90",
-          "active:scale-95",
-        ],
-        accent: [
-          "bg-accent text-accent-foreground",
-          "hover:bg-accent/90 hover:shadow-accent",
-          "active:scale-95",
-        ],
-        ember: [
-          "bg-ember text-ember-foreground",
-          "hover:bg-ember/90",
-          "active:scale-95",
-        ],
-        destructive: [
-          "bg-destructive text-destructive-foreground",
-          "hover:bg-destructive/90",
-          "active:scale-95",
-        ],
-
-        // Outline variants — no glass, just border + transparent bg
-        "outline-primary": [
-          "border-2 border-primary text-primary bg-transparent",
-          "hover:bg-primary/10 hover:border-primary/80",
-        ],
-        "outline-secondary": [
-          "border-2 border-secondary text-secondary bg-transparent",
-          "hover:bg-secondary/10",
-        ],
-        "outline-accent": [
-          "border-2 border-accent text-accent bg-transparent",
-          "hover:bg-accent/10",
-        ],
-        "outline-ember": [
-          "border-2 border-ember text-ember bg-transparent",
-          "hover:bg-ember/10",
-        ],
-        "outline-destructive": [
-          "border-2 border-destructive text-destructive bg-transparent",
-          "hover:bg-destructive/10",
-        ],
-
-        // Ghost variants — no glass, just text color + hover bg
-        "ghost-primary": ["text-primary bg-transparent", "hover:bg-primary/10"],
-        "ghost-secondary": ["text-secondary bg-transparent", "hover:bg-secondary/10"],
-        "ghost-accent": ["text-accent bg-transparent", "hover:bg-accent/10"],
-        "ghost-ember": ["text-ember bg-transparent", "hover:bg-ember/10"],
-        "ghost-destructive": [
-          "text-destructive bg-transparent",
-          "hover:bg-destructive/10",
-        ],
-
-        // Neutral
-        ghost: ["text-foreground bg-transparent", "hover:bg-muted"],
-        outline: [
-          "border border-border text-foreground bg-transparent",
-          "hover:bg-muted",
-        ],
-        link: ["text-primary underline-offset-4", "hover:underline"],
-      },
-      size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-8 rounded-lg px-3 text-xs",
-        lg: "h-12 rounded-xl px-6 text-base",
-        xl: "h-14 rounded-xl px-8 text-lg",
-        icon: "h-10 w-10",
-        "icon-sm": "h-8 w-8",
-        "icon-lg": "h-12 w-12",
-      },
-    },
-    defaultVariants: {
-      variant: "primary",
-      size: "default",
-    },
-  },
-);
 
 export interface ButtonProps
   extends
     Omit<
       React.ButtonHTMLAttributes<HTMLButtonElement>,
-      "style" | "onAnimationStart"
+      "onAnimationStart"
     >,
     VariantProps<typeof buttonVariants> {
+  /** Style the single child element (e.g. a link) as the button. */
   asChild?: boolean;
   isLoading?: boolean;
   leftIcon?: React.ReactNode;
@@ -140,7 +43,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       size,
       asChild = false,
       isLoading = false,
-      animated = true,
+      animated: animatedProp,
       leftIcon,
       rightIcon,
       children,
@@ -150,17 +53,25 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) => {
+    const animated = useAnimated(animatedProp);
+    const inert = disabled || isLoading;
     const [ripples, setRipples] = React.useState<
       Array<{ x: number; y: number; id: number }>
     >([]);
 
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+      // A link has no native `disabled`, so block it here.
+      if (asChild && inert) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       if (animated) {
         const rect = e.currentTarget.getBoundingClientRect();
-        setRipples((prev) => [
-          ...prev,
-          { x: e.clientX - rect.left, y: e.clientY - rect.top, id: Date.now() },
-        ]);
+        // Keyboard clicks have no pointer position: ripple from the middle.
+        const x = e.detail === 0 ? rect.width / 2 : e.clientX - rect.left;
+        const y = e.detail === 0 ? rect.height / 2 : e.clientY - rect.top;
+        setRipples((prev) => [...prev, { x, y, id: Date.now() }]);
         setTimeout(() => setRipples((prev) => prev.slice(1)), 600);
       }
       onClick?.(e);
@@ -168,23 +79,42 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const Comp = asChild ? Slot : "button";
 
-    const content = (
-      <>
-        {animated && ripples.map((r) => (
-          <Ripple key={r.id} x={r.x} y={r.y} />
-        ))}
-        {isLoading ? <Loader2 className="animate-spin" /> : (leftIcon ?? null)}
-        {children}
-        {!isLoading && rightIcon}
-      </>
-    );
+    // An array, not a Fragment: Slot only finds its Slottable among its direct
+    // children, and would otherwise style the Fragment instead of the child.
+    const content = [
+      ripples.length > 0 && (
+        // Clips the ripple only, so a badge on the button is not cut off.
+        <span
+          key="ripple"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+        >
+          {ripples.map((r) => (
+            <Ripple key={r.id} x={r.x} y={r.y} />
+          ))}
+        </span>
+      ),
+      isLoading ? (
+        <Loader2 key="left" aria-hidden="true" className="animate-spin" />
+      ) : (
+        <React.Fragment key="left">{leftIcon}</React.Fragment>
+      ),
+      <Slottable key="children">{children}</Slottable>,
+      !isLoading && <React.Fragment key="right">{rightIcon}</React.Fragment>,
+    ];
 
     if (asChild || !animated) {
       return (
         <Comp
-          className={cn(buttonVariants({ variant, size, className }))}
+          className={cn(
+            buttonVariants({ variant, size, className }),
+            asChild && inert && "pointer-events-none opacity-50",
+          )}
           ref={ref}
-          disabled={disabled || isLoading}
+          {...(asChild
+            ? { "aria-disabled": inert || undefined }
+            : { disabled: inert })}
+          aria-busy={isLoading || undefined}
           onClick={handleClick}
           {...(props as any)}
         >
@@ -197,10 +127,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <motion.button
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
-        disabled={disabled || isLoading}
+        disabled={inert}
+        aria-busy={isLoading || undefined}
         onClick={handleClick}
-        whileHover={{ scale: disabled || isLoading ? 1 : 1.03 }}
-        whileTap={{ scale: disabled || isLoading ? 1 : 0.97 }}
+        whileHover={{ scale: inert ? 1 : 1.03 }}
+        whileTap={{ scale: inert ? 1 : 0.97 }}
         transition={{ type: "spring", stiffness: 400, damping: 17 }}
         {...(props as unknown as HTMLMotionProps<"button">)}
       >

@@ -1,8 +1,10 @@
 import * as React from "react";
+import { composeRefs } from "../lib/refs";
+import { useScrolls } from "../lib/use-scroll-focus";
 import { cn } from "../lib/utils";
 
 /**
- * ScrollArea — styled scrollable container with custom scrollbar.
+ * ScrollArea: styled scrollable container with custom scrollbar.
  *
  * Usage:
  *   <ScrollArea className="h-64">
@@ -25,22 +27,30 @@ const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
   (
     { className, orientation = "vertical", hideScrollbar = false, children, ...props },
     ref,
-  ) => (
-    <div
-      ref={ref}
-      className={cn(
-        "relative",
-        orientation === "vertical" && "overflow-y-auto overflow-x-hidden",
-        orientation === "horizontal" && "overflow-x-auto overflow-y-hidden",
-        orientation === "both" && "overflow-auto",
-        hideScrollbar && "scrollbar-none",
-        className,
-      )}
-      {...(props as any)}
-    >
-      {children}
-    </div>
-  ),
+  ) => {
+    const container = React.useRef<HTMLDivElement>(null);
+    const merged = React.useMemo(() => composeRefs(container, ref), [ref]);
+    const scrolls = useScrolls(container);
+
+    return (
+      <div
+        ref={merged}
+        tabIndex={scrolls ? 0 : undefined}
+        className={cn(
+          "relative",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          orientation === "vertical" && "overflow-y-auto overflow-x-hidden",
+          orientation === "horizontal" && "overflow-x-auto overflow-y-hidden",
+          orientation === "both" && "overflow-auto",
+          hideScrollbar && "scrollbar-none",
+          className,
+        )}
+        {...(props as any)}
+      >
+        {children}
+      </div>
+    );
+  },
 );
 ScrollArea.displayName = "ScrollArea";
 

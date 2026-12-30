@@ -1,5 +1,6 @@
 import * as React from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion } from "../lib/motion";
 import { cn } from "../lib/utils";
 
 /**
@@ -82,16 +83,7 @@ const Hoverable = React.forwardRef<HTMLDivElement, HoverableProps>(
     },
     ref,
   ) => {
-    // Disabled — render plain div
-    if (effect === false) {
-      return (
-        <Tag ref={ref as any} className={className} style={style} {...(props as any)}>
-          {children}
-        </Tag>
-      );
-    }
-
-    const effects = Array.isArray(effect) ? effect : [effect];
+    const effects = effect === false ? [] : Array.isArray(effect) ? effect : [effect];
     const scale = intensityScale[intensity];
 
     // ── Mouse position for tilt / spotlight / magnetic ──
@@ -144,6 +136,21 @@ const Hoverable = React.forwardRef<HTMLDivElement, HoverableProps>(
     // ── Spotlight position (%) ──
     const spotX = useTransform(mouseX, [-0.5, 0.5], [0, 100]);
     const spotY = useTransform(mouseY, [-0.5, 0.5], [0, 100]);
+
+    const spotlight = useTransform(
+      [spotX, spotY],
+      ([x, y]) =>
+        `radial-gradient(circle at ${x}% ${y}%, var(--color-primary), transparent 60%)`,
+    );
+
+    // Hooks above always run, so the effect can be switched on and off.
+    if (effect === false) {
+      return (
+        <Tag ref={ref as any} className={className} style={style} {...(props as any)}>
+          {children}
+        </Tag>
+      );
+    }
 
     // ── Build motion props ──
     const whileHover: Record<string, any> = {};
@@ -216,14 +223,17 @@ const Hoverable = React.forwardRef<HTMLDivElement, HoverableProps>(
 
     // ── Glow color override ──
     const glowStyle = glowColor
-      ? ({ "--_hover-glow": glowColor } as React.CSSProperties)
+      ? ({ "--shadow-primary": `0 4px 16px 0 ${glowColor}` } as React.CSSProperties)
       : undefined;
 
+    const MotionTag = motion[Tag] as typeof motion.div;
+
     return (
-      <motion.div
+      <MotionTag
         ref={ref}
         className={cn(
           ...cssEffects,
+          effects.includes("spotlight") && "relative",
           effects.includes("tilt") && "will-change-transform",
           className,
         )}
@@ -243,16 +253,12 @@ const Hoverable = React.forwardRef<HTMLDivElement, HoverableProps>(
             className="pointer-events-none absolute inset-0 rounded-[inherit] z-10"
             style={{
               opacity: isHovered ? 0.15 * scale : 0,
-              background: useTransform(
-                [spotX, spotY],
-                ([x, y]) =>
-                  `radial-gradient(circle at ${x}% ${y}%, var(--color-primary), transparent 60%)`,
-              ),
+              background: spotlight,
               transition: "opacity 0.3s",
             }}
           />
         )}
-      </motion.div>
+      </MotionTag>
     );
   },
 );

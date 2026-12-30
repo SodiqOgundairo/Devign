@@ -1,6 +1,6 @@
 # Devign Figma Plugin
 
-Imports your entire Devign design system into Figma — variables, text styles, effect styles, and fully auto-layout components, all pre-wired to your design tokens.
+Imports your entire Devign design system into Figma, variables, text styles, effect styles, and fully auto-layout components, all pre-wired to your design tokens.
 
 ---
 
@@ -19,7 +19,7 @@ Imports your entire Devign design system into Figma — variables, text styles, 
 
 ### Text Styles (20)
 
-Display · Heading 4XL–MD · Body XL–XS · Label LG–XS · Code MD/SM · Overline · Caption
+Display · Heading 4XL to MD · Body XL to XS · Label LG to XS · Code MD/SM · Overline · Caption
 
 ### Effect Styles (7)
 
@@ -40,7 +40,7 @@ All with full auto-layout, variable bindings, and variants:
 | Switch    | Checked (True/False)                                   |
 | Checkbox  | Checked (True/False)                                   |
 | Avatar    | Size (SM/MD/LG/XL)                                     |
-| Separator | —                                                      |
+| Separator |,                                                      |
 | Spinner   | Size (XS/SM/MD/LG/XL)                                  |
 | Kbd       | Size (SM/MD/LG)                                        |
 

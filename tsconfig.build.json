@@ -7,5 +7,5 @@
     "noEmit": false
   },
   "include": ["src"],
-  "exclude": ["demo", "playground", "node_modules", "dist"]
+  "exclude": ["site", "playground", "node_modules", "dist"]
 }

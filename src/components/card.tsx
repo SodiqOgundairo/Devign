@@ -1,6 +1,8 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { motion, type HTMLMotionProps } from "motion/react";
+import { type HTMLMotionProps } from "motion/react";
+import { motion } from "../lib/motion";
+import { useAnimated } from "../lib/config";
 import { cn } from "../lib/utils";
 
 /* ---------------------------------------------------------------------------
@@ -81,7 +83,8 @@ export interface CardProps
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, hover = false, variant = "glass", glass, radius, shadow, animated = true, ...props }, ref) => {
+  ({ className, hover = false, variant = "glass", glass, radius, shadow, animated: animatedProp, ...props }, ref) => {
+    const animated = useAnimated(animatedProp);
     // Resolve glass level — only meaningful for glass variant
     const resolvedGlass =
       variant === "glass"
@@ -283,8 +286,9 @@ const StatCard: React.FC<StatCardProps> = ({
   glass,
   radius,
   shadow,
-  animated = true,
+  animated: animatedProp,
 }) => {
+  const animated = useAnimated(animatedProp);
   const resolvedGlass =
     variant === "glass"
       ? glass === false
@@ -312,7 +316,7 @@ const StatCard: React.FC<StatCardProps> = ({
               <span
                 className={cn(
                   "text-sm font-medium flex items-center gap-1",
-                  trend.isPositive ? "text-success" : "text-error",
+                  trend.isPositive ? "text-[color:var(--color-success-ink,var(--color-success))]" : "text-[color:var(--color-error-ink,var(--color-error))]",
                 )}
               >
                 <span className="text-lg">{trend.isPositive ? "↑" : "↓"}</span>
@@ -325,7 +329,7 @@ const StatCard: React.FC<StatCardProps> = ({
           )}
         </div>
         {icon && (
-          <div className="rounded-lg bg-primary/10 p-3 text-primary">{icon}</div>
+          <div className="rounded-lg bg-primary/10 p-3 text-[color:var(--color-primary-ink,var(--color-primary))]">{icon}</div>
         )}
       </div>
     </CardContent>

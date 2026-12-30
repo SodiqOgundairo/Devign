@@ -27,7 +27,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-overlay bg-black/50 backdrop-blur-sm",
+      "fixed inset-0 z-overlay z-[var(--z-overlay,200)] bg-black/50 backdrop-blur-sm",
       "data-[state=open]:animate-in data-[state=closed]:animate-out",
       "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className,
@@ -44,8 +44,6 @@ const positionStyles: Record<DialogPosition, string> = {
   center: cn(
     "fixed left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%]",
     "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-    "data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]",
-    "data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
   ),
   top: cn(
     "fixed left-[50%] top-0 translate-x-[-50%] mt-4 sm:mt-8",
@@ -125,9 +123,10 @@ const DialogContent = React.forwardRef<
       <DialogPrimitive.Content
         ref={ref}
         className={cn(
-          "z-dialog grid w-full gap-4 p-6",
+          "z-dialog z-[var(--z-dialog,200)] grid w-[calc(100%-2rem)] gap-4 p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto",
           sizeStyles[size],
-          "rounded-2xl shadow-2xl",
+          "rounded-2xl",
+          !glass && "shadow-2xl",
           positionStyles[position],
           glass
             ? dialogGlassClasses[glass as GlassLevel]
@@ -143,7 +142,7 @@ const DialogContent = React.forwardRef<
       >
         {children}
         {showClose && (
-          <DialogPrimitive.Close className="absolute right-4 top-4 rounded-lg p-2 hover:bg-muted/50 transition-all hover:rotate-90 duration-300 ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+          <DialogPrimitive.Close className="absolute right-4 top-4 rounded-lg p-2 hover:bg-muted/50 transition-colors ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
             <X className="h-4 w-4" />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>

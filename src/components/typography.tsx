@@ -95,11 +95,11 @@ const textVariants = cva("text-foreground", {
     variant: {
       default: "text-foreground",
       muted: "text-muted-foreground",
-      primary: "text-primary",
-      accent: "text-accent",
-      success: "text-success",
-      warning: "text-warning",
-      error: "text-error",
+      primary: "text-[color:var(--color-primary-ink,var(--color-primary))]",
+      accent: "text-[color:var(--color-accent-ink,var(--color-accent))]",
+      success: "text-[color:var(--color-success-ink,var(--color-success))]",
+      warning: "text-[color:var(--color-warning-ink,var(--color-warning))]",
+      error: "text-[color:var(--color-error-ink,var(--color-error))]",
     },
     align: {
       left: "text-left",
@@ -193,7 +193,7 @@ const Code = React.forwardRef<HTMLElement, CodeProps>(
         ref={ref as any}
         className={cn(
           "rounded px-1.5 py-0.5 font-mono text-sm",
-          "bg-muted text-primary border border-border/50",
+          "bg-muted text-[color:var(--color-primary-ink,var(--color-primary))] border border-border/50",
           className,
         )}
         {...(props as any)}

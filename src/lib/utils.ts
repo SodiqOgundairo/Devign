@@ -1,5 +1,13 @@
 import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { extendTailwindMerge } from "tailwind-merge"
+
+// Tell tailwind-merge about Devign's own shadow tokens. Without this it reads
+// `shadow-primary` as a shadow colour and drops or keeps the wrong class.
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: { shadow: ["primary", "primary-glow", "accent", "accent-glow"] },
+  },
+})
 
 /**
  * Combines clsx and tailwind-merge for optimal class name handling

@@ -14,6 +14,9 @@ const componentEntries = Object.fromEntries(
 export default defineConfig({
   entry: {
     index: 'src/index.ts',
+    // Server-safe: no React, no "use client".
+    utils: 'src/lib/utils.ts',
+    variants: 'src/lib/variants.ts',
     ...componentEntries,
   },
   format: ['cjs', 'esm'],

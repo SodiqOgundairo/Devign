@@ -1,80 +1,28 @@
 # Contributing to Devign
 
-## Development Workflow
+## Working on it
 
-This project uses a dedicated playground environment for local development to separate the preview process from the library build.
-
-### Prerequisites
-
-- Node.js (v18+)
-- npm
-
-### 1. Local Development (Preview)
-
-To start the local development server with hot-reload:
+Needs Node 20 or later and pnpm.
 
 ```bash
-npm run dev
+pnpm install
+pnpm dev          # docs site, reading src/ directly
+pnpm type-check
+pnpm lint
+pnpm test
+pnpm build:lib    # what gets published, into dist/
 ```
 
-This command starts the **Playground** app (located in `./playground`) which imports the library source files directly from `./src`.
+## Where things are
 
-- **URL**: http://localhost:5173 (or similar)
-- **Features**: Hot Module Replacement (HMR), Instant feedback, Tailwind CSS v4 support.
-- **Note**: This does NOT trigger a library build. It uses the source code directly.
+- `src/components/`: one file per component. Each becomes its own entry (`devign/button`).
+- `src/lib/`: shared code. `field.tsx` wires labels and errors, `config.tsx` holds app-wide defaults, `motion.tsx` is the `motion` to import, so reduced motion is respected.
+- `src/theme.css`: every token and base style. `src/styles.css` only compiles it.
+- `scripts/postbuild.mjs`: marks client modules and orders the CSS layers.
+- `site/`: the docs site. Each file in `site/examples` is shown both running and as code.
 
-### 2. Building the Library
+## Before you add a component
 
-To build the library for production (dist output):
-
-```bash
-npm run build
-# OR
-npm run build:library
-```
-
-This uses `tsup` to bundle the library into `dist/`.
-
-### 3. Testing the Build
-
-To test the built library or the playground build locally:
-
-```bash
-npm run preview
-```
-
-This builds the playground and serves it, simulating a production environment for the preview app.
-
-## Project Structure
-
-- `src/`: Core library components and styles.
-- `playground/`: Vite + React app for testing and previewing components during development.
-- `playground/vite.config.ts`: Configured to alias `@devign/core` to `../src`.
-
-## Tailwind CSS Configuration
-
-The project uses Tailwind CSS v4.
-
-- Library styles are defined in `src/styles.css` using `@theme`.
-- The playground imports these styles and is configured with `@tailwindcss/vite` plugin.
-- Playground CSS (`playground/src/index.css`) uses `@source "../../src"` to ensure Tailwind scans the library files for class usage.
-
-## CLI: Theme Generator
-
-Devign includes a CLI for generating theme files. Users run:
-
-```bash
-npx devign init
-```
-
-This generates `src/devign.css` with all design tokens. The CLI source lives in the `bin/` directory. Use `--dir` to specify a custom output path.
-
----
-
-## Verification
-
-To verify that the local environment is set up correctly:
-
-1. Run `npm run dev` -> Check if the playground opens and displays components.
-2. Edit a component in `src/components/` -> Check if the playground updates instantly.
-3. Run `npm run build` -> Check if `dist/` folder is generated without errors.
+- Colours, radius and shadow come from tokens. Text in a brand colour uses the `-ink` token.
+- It works by keyboard, has a name, and takes `id`, `ref` and `aria-*`.
+- It has a test, a page in `site/components.ts` with at least one example, and a line in the changelog.

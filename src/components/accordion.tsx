@@ -19,13 +19,26 @@ import { cn } from "../lib/utils";
 
 const Accordion = AccordionPrimitive.Root;
 
+export interface AccordionItemProps
+  extends React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item> {
+  /** "card" (default) is a bordered box; "plain" is a row with a divider. */
+  variant?: "card" | "plain";
+}
+
 const AccordionItem = React.forwardRef<
   React.ElementRef<typeof AccordionPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
->(({ className, ...props }, ref) => (
+  AccordionItemProps
+>(({ className, variant = "card", ...props }, ref) => (
   <AccordionPrimitive.Item
     ref={ref}
-    className={cn("rounded-xl bg-card border border-border", className)}
+    data-variant={variant}
+    className={cn(
+      "group/accordion-item",
+      variant === "card"
+        ? "rounded-xl bg-card border border-border"
+        : "border-b border-border",
+      className,
+    )}
     {...(props as any)}
   />
 ));
@@ -40,7 +53,9 @@ const AccordionTrigger = React.forwardRef<
       ref={ref}
       className={cn(
         "flex flex-1 items-center justify-between p-4 font-medium transition-all",
-        "hover:bg-muted/50 rounded-xl",
+        "hover:bg-muted/50 rounded-xl text-left",
+        "group-data-[variant=plain]/accordion-item:rounded-none group-data-[variant=plain]/accordion-item:px-0 group-data-[variant=plain]/accordion-item:hover:bg-transparent",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         // Rotate the + into × when open
         "[&[data-state=open]>svg]:rotate-45",
         className,
@@ -50,6 +65,7 @@ const AccordionTrigger = React.forwardRef<
       {children}
       {/* Plus icon — becomes × via 45° CSS rotation */}
       <svg
+        aria-hidden="true"
         width="16"
         height="16"
         viewBox="0 0 16 16"
@@ -73,7 +89,7 @@ const AccordionContent = React.forwardRef<
     className="overflow-hidden text-sm transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
     {...(props as any)}
   >
-    <div className={cn("pb-4 pt-0 px-4", className)}>{children}</div>
+    <div className={cn("pb-4 pt-0 px-4 group-data-[variant=plain]/accordion-item:px-0", className)}>{children}</div>
   </AccordionPrimitive.Content>
 ));
 AccordionContent.displayName = AccordionPrimitive.Content.displayName;

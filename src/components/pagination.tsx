@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion } from "../lib/motion";
 import * as React from "react";
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
 import { cn } from "../lib/utils";
@@ -83,10 +83,11 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
         <ul className="flex flex-row items-center gap-1">
           <li>
             <Button
+              type="button"
               variant="ghost-primary"
               size="icon"
               onClick={() => onPageChange(currentPage - 1)}
-              disabled={currentPage === 1}
+              disabled={currentPage <= 1}
               aria-label="Go to previous page"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -97,7 +98,7 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
             if (pageNumber === "dots") {
               return (
                 <li key={`dots-${index}`}>
-                  <span className="flex h-9 w-9 items-center justify-center">
+                  <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center">
                     <MoreHorizontal className="h-4 w-4" />
                   </span>
                 </li>
@@ -109,13 +110,15 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
             return (
               <li key={pageNumber}>
                 <motion.button
+                  type="button"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => onPageChange(pageNumber as number)}
                   className={cn(
                     "flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium transition-all",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isActive
-                      ? "border border-primary bg-primary/10 text-primary"
+                      ? "border border-primary bg-primary/10 text-[color:var(--color-primary-ink,var(--color-primary))]"
                       : "hover:bg-muted text-foreground",
                   )}
                   aria-label={`Go to page ${pageNumber}`}
@@ -129,10 +132,11 @@ const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
 
           <li>
             <Button
+              type="button"
               variant="ghost-primary"
               size="icon"
               onClick={() => onPageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
+              disabled={currentPage >= totalPages}
               aria-label="Go to next page"
             >
               <ChevronRight className="h-4 w-4" />

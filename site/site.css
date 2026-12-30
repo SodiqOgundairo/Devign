@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../src/theme.css";
+@custom-variant dark (&:is(.dark *));
+@source "../src";
+@source "./";
+
+/* Example code takes its colours from the theme, so it changes with it. */
+:root {
+  --code-foreground: var(--color-foreground);
+  --code-background: transparent;
+  --code-token-keyword: var(--color-primary-ink);
+  --code-token-constant: var(--color-ember-ink);
+  --code-token-string: var(--color-success-ink);
+  --code-token-string-expression: var(--color-success-ink);
+  --code-token-function: var(--color-primary-ink);
+  --code-token-parameter: var(--color-ember-ink);
+  --code-token-comment: var(--color-muted-foreground);
+  --code-token-punctuation: var(--color-muted-foreground);
+  --code-token-link: var(--color-primary-ink);
+  --code-token-inserted: var(--color-success-ink);
+  --code-token-deleted: var(--color-error-ink);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+  body {
+    min-width: 320px;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer components {
+  .shiki {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    font-variant-ligatures: none;
+    tab-size: 2;
+  }
+
+  /* Guides written in Markdown. */
+  .doc {
+    max-width: 68ch;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .doc > * + * { margin-top: 1rem; }
+  .doc h2 { margin-top: 3.5rem; font-size: 1.5rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
+  .doc h3 { margin-top: 2rem; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+  .doc h2 + *, .doc h3 + * { margin-top: 0.75rem; }
+  .doc a { color: var(--color-primary-ink); text-decoration: underline; text-underline-offset: 4px; }
+  .doc ul { list-style: disc; padding-left: 1.25rem; }
+  .doc ol { list-style: decimal; padding-left: 1.25rem; }
+  .doc li + li { margin-top: 0.375rem; }
+  .doc strong { font-weight: 600; }
+  .doc hr { display: none; }
+  .doc blockquote { padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); }
+  .doc blockquote > * + * { margin-top: 0.5rem; }
+  .doc :not(pre) > code { font-family: var(--font-mono); font-size: 0.875em; padding: 0.125rem 0.3125rem; border-radius: var(--radius-sm); background: var(--color-card); border: 1px solid var(--color-border); }
+  .doc-code { position: relative; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); }
+  .doc-scroll { overflow-x: auto; overflow-wrap: normal; padding: 1rem 3.5rem 1rem 1.25rem; border-radius: inherit; }
+  .doc-copy { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--radius-lg); background: var(--color-card); cursor: pointer; }
+  .doc-copy:hover { background: var(--color-muted); }
+  .doc-copy svg { width: 1rem; height: 1rem; }
+  .doc-scroll:focus-visible, .doc-copy:focus-visible, .doc-table:focus-visible, .doc a:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+  .doc-table { overflow-x: auto; overflow-wrap: normal; }
+  .doc-table table { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+  .doc-table th { text-align: left; font-weight: 500; color: var(--color-muted-foreground); padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid var(--color-border); }
+  .doc-table td { vertical-align: top; padding: 0.625rem 1rem 0.625rem 0; border-bottom: 1px solid var(--color-border); }
+}

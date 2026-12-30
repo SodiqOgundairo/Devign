@@ -1,30 +1,16 @@
 import { defineConfig } from 'vite'
 import reactSwc from '@vitejs/plugin-react-swc'
 import tailwindcss from '@tailwindcss/vite'
-import path from 'path'
+import { fileURLToPath } from 'node:url'
+import { docsPlugin } from './scripts/docs-plugin.mjs'
 
-// https://vite.dev/config/
+// The docs site, devign.gr8qm.com. The library itself is built by tsup.
 export default defineConfig({
-  plugins: [reactSwc(), tailwindcss()],
+  plugins: [docsPlugin(), reactSwc(), tailwindcss()],
   resolve: {
-    alias: {
-      // Resolve @devign/core imports to the local src folder.
-      // This means the demo always uses the live source — no npm publish needed.
-      '@devign/core': path.resolve(__dirname, './src'),
-    },
+    // The site runs the source, exactly as the examples are written.
+    alias: [{ find: /^devign$/, replacement: fileURLToPath(new URL('./src/index.ts', import.meta.url)) }],
   },
-  root: '.',
-  server: {
-    port: 5175,
-  },
-  build: {
-    // Demo site output — Vercel serves this folder
-    outDir: 'dist-demo',
-    emptyOutDir: true,
-    rollupOptions: {
-      input: {
-        main: path.resolve(__dirname, 'index.html'),
-      },
-    },
-  },
+  server: { port: 5175 },
+  build: { outDir: 'dist-site', emptyOutDir: true },
 })

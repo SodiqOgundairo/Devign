@@ -1,0 +1,859 @@
+/* =============================================================================
+   Devign DESIGN SYSTEM
+   =============================================================================
+
+   HOW TO THEME THIS LIBRARY
+   ─────────────────────────
+   There are two layers of tokens:
+
+   LAYER 1 — Raw palette  (override these to retheme everything)
+     These are just color values with no semantic meaning.
+     Change these and the whole library follows.
+
+   LAYER 2 — Semantic tokens  (used by all components)
+     These reference Layer 1 tokens. You rarely need to touch these
+     unless you want to rewire which palette color maps to which role.
+
+   QUICK START — To change the primary color, override --brand-500 and 
+   --brand-900 in your app's CSS after importing this library.
+
+   ============================================================================= */
+
+@theme {
+  /* ===========================================================================
+     LAYER 1 — RAW PALETTE
+     Replace these hex values to retheme the entire library.
+     =========================================================================== */
+
+  /* Primary brand scale */
+  --brand-50: #ede8f7;
+  --brand-100: #d4c5f0;
+  --brand-200: #a98cdf;
+  --brand-300: #7e53ce;
+  --brand-400: #6529be;
+  --brand-500: #5000ab;
+  --brand-600: #40008a;
+  --brand-700: #300069;
+  --brand-800: #200048;
+  --brand-900: #1c0636;
+
+  /* Accent scale */
+  --accent-50: #fdf8ec;
+  --accent-300: #f0ce7a;
+  --accent-500: #e3b23c;
+  --accent-700: #bb4d00;
+
+  /* Neutral scale */
+  --neutral-0: #ffffff;
+  --neutral-50: #fafafa;
+  --neutral-100: #f5f5f5;
+  --neutral-200: #e8e8e8;
+  --neutral-300: #d4d4d4;
+  --neutral-400: #a1a1a1;
+  --neutral-500: #6f6d66;
+  --neutral-600: #4a4a48;
+  --neutral-700: #282826;
+  --neutral-800: #1a1a1a;
+  --neutral-900: #121212;
+
+  /* Utility colors */
+  --color-sky: #4ea5d9;
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
+
+  /* ===========================================================================
+     LAYER 2 — SEMANTIC TOKENS (light mode defaults)
+     These are what components actually use. Override these if you want to
+     rewire which palette color maps to which role.
+     =========================================================================== */
+
+  /* Backgrounds */
+  --color-background: var(--neutral-100);
+  --color-card: var(--neutral-0);
+  --color-popover: var(--neutral-0);
+  --color-input: var(--neutral-0);
+  --color-muted: var(--neutral-100);
+
+  /* Foregrounds */
+  --color-foreground: var(--neutral-900);
+  --color-card-foreground: var(--neutral-900);
+  --color-popover-foreground: var(--neutral-900);
+  --color-muted-foreground: var(--neutral-600);
+
+  /* Brand roles */
+  --color-primary: var(--brand-500);
+  --color-primary-foreground: var(--neutral-50);
+  --color-secondary: var(--brand-900);
+  --color-secondary-foreground: var(--neutral-50);
+  --color-accent: var(--accent-500);
+  --color-accent-foreground: var(--neutral-900);
+  --color-ember: var(--accent-700);
+  --color-ember-foreground: var(--neutral-50);
+
+  /* State colors */
+  --color-destructive: var(--color-error);
+  --color-destructive-foreground: var(--neutral-50);
+
+  /* Brand and state colours when used as TEXT. Derived from the colours above
+     so they follow a retheme. Dark mode mixes the other way, see below. */
+  --color-primary-ink: var(--color-primary);
+  --color-secondary-ink: var(--color-secondary);
+  --color-accent-ink: color-mix(in oklab, var(--color-accent) 55%, black);
+  --color-ember-ink: color-mix(in oklab, var(--color-ember) 90%, black);
+  --color-destructive-ink: color-mix(in oklab, var(--color-destructive) 90%, black);
+  --color-success-ink: color-mix(in oklab, var(--color-success) 75%, black);
+  --color-warning-ink: color-mix(in oklab, var(--color-warning) 75%, black);
+  --color-error-ink: color-mix(in oklab, var(--color-error) 90%, black);
+
+  /* Chrome */
+  --color-border: var(--neutral-300);
+  --color-ring: var(--brand-500);
+
+  /* ===========================================================================
+     GLASSMORPHISM — LIGHT MODE
+     These auto-switch in dark mode via the .dark selector below.
+
+     Glass intensity levels:
+       sm  — subtle frosted hint   (8px blur, lower opacity)
+       md  — balanced glass look   (16px blur, medium opacity)  ← default
+       lg  — heavy frosted glass   (24px blur, high opacity)
+     =========================================================================== */
+  --glass-bg: rgba(255, 255, 255, 0.65);
+  --glass-bg-strong: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --glass-card-bg: rgba(255, 255, 255, 0.75);
+  --glass-card-border: rgba(0, 0, 0, 0.06);
+  --glass-input-bg: rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+  --glass-card-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.12);
+  --glass-blur: 16px;
+
+  /* Glass intensity scale */
+  --glass-blur-sm: 8px;
+  --glass-blur-md: 16px;
+  --glass-blur-lg: 24px;
+  --glass-bg-sm: rgba(255, 255, 255, 0.35);
+  --glass-bg-md: rgba(255, 255, 255, 0.65);
+  --glass-bg-lg: rgba(255, 255, 255, 0.85);
+  --glass-card-bg-sm: rgba(255, 255, 255, 0.45);
+  --glass-card-bg-md: rgba(255, 255, 255, 0.75);
+  --glass-card-bg-lg: rgba(255, 255, 255, 0.9);
+  --glass-input-bg-sm: rgba(255, 255, 255, 0.3);
+  --glass-input-bg-md: rgba(255, 255, 255, 0.55);
+  --glass-input-bg-lg: rgba(255, 255, 255, 0.75);
+
+  /* ===========================================================================
+     SPACING & SHAPE
+     Override --radius to scale all component border-radii at once.
+     All rounded utilities derive from this single value.
+     =========================================================================== */
+  --radius: 12px;
+
+  /* Tailwind v4 radius scale derived from --radius */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 2.5);
+  --radius-full: 9999px;
+
+  /* ===========================================================================
+     TYPOGRAPHY
+     Devign declares font family tokens but does NOT load fonts itself.
+     You choose how to load fonts in your project.
+     =========================================================================== */
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Otama EP", ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Fira Code", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* ===========================================================================
+     SHADOWS
+     =========================================================================== */
+  --shadow-sm: 0 2px 8px 0 rgba(31, 38, 135, 0.1);
+  --shadow-md: 0 4px 16px 0 rgba(31, 38, 135, 0.14);
+  --shadow-lg: 0 8px 32px 0 rgba(31, 38, 135, 0.18);
+  --shadow-xl: 0 12px 48px 0 rgba(31, 38, 135, 0.22);
+
+  --shadow-primary: 0 4px 16px 0 color-mix(in srgb, var(--color-primary) 25%, transparent);
+  --shadow-primary-glow: 0 0 30px color-mix(in srgb, var(--color-primary) 30%, transparent);
+  --shadow-accent: 0 4px 16px 0 color-mix(in srgb, var(--color-accent) 25%, transparent);
+  --shadow-accent-glow: 0 0 30px color-mix(in srgb, var(--color-accent) 30%, transparent);
+
+  /* ===========================================================================
+     TRANSITIONS
+     =========================================================================== */
+  --transition-fast: 150ms;
+  --transition-normal: 250ms;
+  --transition-slow: 350ms;
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+  /* ===========================================================================
+     HOVER EFFECTS
+     Light mode uses a soft neutral sheen (a white streak is invisible on
+     light surfaces). Dark mode overrides this to a bright reflection below.
+     =========================================================================== */
+  --hover-shine: color-mix(in srgb, var(--color-foreground) 12%, transparent);
+
+  /* ===========================================================================
+     LAYERING (Z-INDEX)
+     =========================================================================== */
+  /* Overlay and panel share a level, so a dialog opened from another dialog
+     dims the first one. Popovers sit above, so menus work inside dialogs. */
+  --z-overlay: 200;
+  --z-dialog: 200;
+  --z-drawer: 200;
+  --z-popover: 300;
+  --z-toast: 400;
+  --z-tooltip: 500;
+
+  /* ===========================================================================
+     ANIMATIONS
+     =========================================================================== */
+  --animate-shimmer: shimmer 2s linear infinite;
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  /* ===========================================================================
+     KEYFRAMES - Tailwind v4 allows @keyframes in @theme blocks
+     =========================================================================== */
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+
+  @keyframes pulseGlow {
+    0%,
+    100% {
+      box-shadow: var(--shadow-primary);
+    }
+    50% {
+      box-shadow: var(--shadow-primary-glow);
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+
+/* A pale brand colour (yellow, pink, lime) keeps its hue as text but is held
+   dark enough to read on light surfaces. Darker colours are left as they are. */
+@layer theme {
+  @supports (color: oklch(from red l c h)) {
+    :root {
+      --color-primary-ink: oklch(from var(--color-primary) min(l, 0.5) c h);
+      --color-secondary-ink: oklch(from var(--color-secondary) min(l, 0.5) c h);
+      --color-accent-ink: oklch(from color-mix(in oklab, var(--color-accent) 55%, black) min(l, 0.5) c h);
+      --color-ember-ink: oklch(from color-mix(in oklab, var(--color-ember) 90%, black) min(l, 0.5) c h);
+    }
+  }
+}
+
+/* =============================================================================
+   DARK MODE
+   Activated by the .dark class on <html> (set by the theme toggle button).
+   All component colors and glass variables update automatically.
+   ============================================================================= */
+.dark {
+  /* Backgrounds */
+  --color-background: var(--neutral-900);
+  --color-card: var(--neutral-800);
+  --color-popover: var(--neutral-800);
+  --color-input: var(--neutral-700);
+  --color-muted: var(--neutral-700);
+
+  /* Foregrounds */
+  --color-foreground: var(--neutral-50);
+  --color-card-foreground: var(--neutral-50);
+  --color-popover-foreground: var(--neutral-50);
+  --color-muted-foreground: var(--neutral-400);
+
+  /* Text versions of the brand colours, lightened for dark surfaces */
+  --color-primary-ink: color-mix(in oklab, var(--color-primary) 45%, white);
+  --color-secondary-ink: color-mix(in oklab, var(--color-secondary) 35%, white);
+  --color-accent-ink: var(--color-accent);
+  --color-ember-ink: color-mix(in oklab, var(--color-ember) 65%, white);
+  --color-destructive-ink: color-mix(in oklab, var(--color-destructive) 65%, white);
+  --color-success-ink: color-mix(in oklab, var(--color-success) 85%, white);
+  --color-warning-ink: color-mix(in oklab, var(--color-warning) 85%, white);
+  --color-error-ink: color-mix(in oklab, var(--color-error) 65%, white);
+
+  /* Chrome */
+  --color-border: var(--neutral-700);
+
+  /* Glass — dark variants */
+  --glass-bg: rgba(18, 18, 18, 0.65);
+  --glass-bg-strong: rgba(18, 18, 18, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-card-bg: rgba(40, 40, 38, 0.75);
+  --glass-card-border: rgba(255, 255, 255, 0.1);
+  --glass-input-bg: rgba(40, 40, 38, 0.55);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  --glass-card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+
+  /* Glass intensity scale — dark */
+  --glass-blur-sm: 8px;
+  --glass-blur-md: 16px;
+  --glass-blur-lg: 24px;
+  --glass-bg-sm: rgba(18, 18, 18, 0.35);
+  --glass-bg-md: rgba(18, 18, 18, 0.65);
+  --glass-bg-lg: rgba(18, 18, 18, 0.85);
+  --glass-card-bg-sm: rgba(40, 40, 38, 0.45);
+  --glass-card-bg-md: rgba(40, 40, 38, 0.75);
+  --glass-card-bg-lg: rgba(40, 40, 38, 0.9);
+  --glass-input-bg-sm: rgba(40, 40, 38, 0.3);
+  --glass-input-bg-md: rgba(40, 40, 38, 0.55);
+  --glass-input-bg-lg: rgba(40, 40, 38, 0.75);
+
+  /* Shadows — darker */
+  --shadow-sm: 0 2px 8px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px 0 rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 12px 48px 0 rgba(0, 0, 0, 0.6);
+
+  /* Bright sheen reads as a light reflection on dark surfaces */
+  --hover-shine: rgba(255, 255, 255, 0.22);
+}
+
+/* =============================================================================
+   BASE STYLES
+   ============================================================================= */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
+    transition:
+      background-color var(--transition-normal) var(--ease-smooth),
+      color var(--transition-normal) var(--ease-smooth);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-semibold tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  ::selection {
+    @apply bg-primary/20;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-muted);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 8px;
+    border: 2px solid var(--color-muted);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-muted-foreground);
+  }
+}
+
+/* =============================================================================
+   GLASSMORPHISM
+   In `components`, so a utility such as bg-white or shadow-none overrides it.
+   ============================================================================= */
+@layer components {
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .glass-card {
+    background: var(--glass-card-bg);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-card-border);
+    box-shadow: var(--glass-card-shadow);
+  }
+
+  .glass-strong {
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(var(--glass-blur-lg));
+    -webkit-backdrop-filter: blur(var(--glass-blur-lg));
+    border: 1px solid var(--glass-border);
+  }
+
+  /* ── Glass intensity utility classes ──
+     Use these instead of arbitrary Tailwind values.
+     Each bundles bg, blur, border, and shadow into one class. */
+
+  /* Card glass */
+  .glass-card-sm {
+    background: var(--glass-card-bg-sm);
+    backdrop-filter: blur(var(--glass-blur-sm));
+    -webkit-backdrop-filter: blur(var(--glass-blur-sm));
+    border: 1px solid var(--glass-card-border);
+    box-shadow: var(--glass-shadow);
+  }
+  .glass-card-md {
+    background: var(--glass-card-bg-md);
+    backdrop-filter: blur(var(--glass-blur-md));
+    -webkit-backdrop-filter: blur(var(--glass-blur-md));
+    border: 1px solid var(--glass-card-border);
+    box-shadow: var(--glass-card-shadow);
+  }
+  .glass-card-lg {
+    background: var(--glass-card-bg-lg);
+    backdrop-filter: blur(var(--glass-blur-lg));
+    -webkit-backdrop-filter: blur(var(--glass-blur-lg));
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  /* Input glass */
+  .glass-input-sm {
+    background: var(--glass-input-bg-sm);
+    backdrop-filter: blur(var(--glass-blur-sm));
+    -webkit-backdrop-filter: blur(var(--glass-blur-sm));
+  }
+  .glass-input-md {
+    background: var(--glass-input-bg-md);
+    backdrop-filter: blur(var(--glass-blur-md));
+    -webkit-backdrop-filter: blur(var(--glass-blur-md));
+  }
+  .glass-input-lg {
+    background: var(--glass-input-bg-lg);
+    backdrop-filter: blur(var(--glass-blur-lg));
+    -webkit-backdrop-filter: blur(var(--glass-blur-lg));
+  }
+
+  /* Dialog / Drawer glass (blur only — bg handled separately per component) */
+  .glass-blur-sm {
+    backdrop-filter: blur(var(--glass-blur-sm));
+    -webkit-backdrop-filter: blur(var(--glass-blur-sm));
+  }
+  .glass-blur-md {
+    backdrop-filter: blur(var(--glass-blur-md));
+    -webkit-backdrop-filter: blur(var(--glass-blur-md));
+  }
+  .glass-blur-lg {
+    backdrop-filter: blur(var(--glass-blur-lg));
+    -webkit-backdrop-filter: blur(var(--glass-blur-lg));
+  }
+
+  .glass-hover {
+    transition: all var(--transition-normal) var(--ease-smooth);
+  }
+  .glass-hover:hover {
+    background: var(--glass-bg-strong);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+}
+
+@layer utilities {
+  /* =========================================================================
+     HOVER EFFECTS — CSS-only utilities
+     All use design tokens and are composable. Combine them freely:
+       class="hover-lift hover-glow hover-shine"
+     ========================================================================= */
+
+  /* — Lift: float up with deeper shadow — */
+  .hover-lift {
+    transition:
+      transform var(--transition-normal) var(--ease-smooth),
+      box-shadow var(--transition-normal) var(--ease-smooth);
+  }
+  .hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* — Lift (small): subtle lift for compact items — */
+  .hover-lift-sm {
+    transition:
+      transform var(--transition-fast) var(--ease-smooth),
+      box-shadow var(--transition-fast) var(--ease-smooth);
+  }
+  .hover-lift-sm:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* — Scale: grow on hover — */
+  .hover-scale {
+    transition: transform var(--transition-normal) var(--ease-spring);
+  }
+  .hover-scale:hover {
+    transform: scale(1.05);
+  }
+
+  /* — Scale (small): subtle grow — */
+  .hover-scale-sm {
+    transition: transform var(--transition-fast) var(--ease-spring);
+  }
+  .hover-scale-sm:hover {
+    transform: scale(1.02);
+  }
+
+  /* — Glow: primary color shadow — */
+  .hover-glow {
+    transition: box-shadow var(--transition-normal) var(--ease-smooth);
+  }
+  .hover-glow:hover {
+    box-shadow: var(--shadow-primary);
+  }
+
+  /* — Glow (accent): accent color shadow — */
+  .hover-glow-accent {
+    transition: box-shadow var(--transition-normal) var(--ease-smooth);
+  }
+  .hover-glow-accent:hover {
+    box-shadow: var(--shadow-accent);
+  }
+
+  /* Ring: two strokes sweep in from opposite corners (top-left and
+     bottom-right), meet to complete the ring, then retract the same way on
+     exit. Transition-based, so leaving mirrors the entry motion. */
+  .hover-ring {
+    position: relative;
+  }
+  .hover-ring::before,
+  .hover-ring::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-radius: inherit;
+    box-sizing: border-box;
+    pointer-events: none;
+    /* exit order: the vertical side retracts first, then the horizontal */
+    transition:
+      height var(--transition-fast) var(--ease-smooth),
+      width var(--transition-fast) var(--ease-smooth) var(--transition-fast);
+  }
+  .hover-ring::before {
+    top: 0;
+    left: 0;
+    border-top: 2px solid var(--color-primary);
+    border-right: 2px solid var(--color-primary);
+  }
+  .hover-ring::after {
+    bottom: 0;
+    right: 0;
+    border-bottom: 2px solid var(--color-primary);
+    border-left: 2px solid var(--color-primary);
+  }
+  .hover-ring:hover::before,
+  .hover-ring:hover::after {
+    width: 100%;
+    height: 100%;
+    /* enter order: the horizontal side draws first, then the vertical */
+    transition:
+      width var(--transition-fast) var(--ease-smooth),
+      height var(--transition-fast) var(--ease-smooth) var(--transition-fast);
+  }
+
+  /* — Shine: light sweep across surface — */
+  .hover-shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .hover-shine::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--hover-shine),
+      transparent
+    );
+    transition: left 0s;
+    pointer-events: none;
+  }
+  .hover-shine:hover::after {
+    left: 150%;
+    transition: left 0.6s var(--ease-smooth);
+  }
+
+  /* — Border glow: border color transitions to primary — */
+  .hover-border-glow {
+    transition:
+      border-color var(--transition-normal) var(--ease-smooth),
+      box-shadow var(--transition-normal) var(--ease-smooth);
+  }
+  .hover-border-glow:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 25%, transparent);
+  }
+
+  /* — Brighten: increase brightness — */
+  .hover-brighten {
+    transition: filter var(--transition-normal) var(--ease-smooth);
+  }
+  .hover-brighten:hover {
+    filter: brightness(1.1);
+  }
+
+  /* — Dim: decrease brightness (for images/cards) — */
+  .hover-dim {
+    transition: filter var(--transition-normal) var(--ease-smooth);
+  }
+  .hover-dim:hover {
+    filter: brightness(0.85);
+  }
+
+  /* — Blur reveal: content sharpens on hover — */
+  .hover-reveal {
+    filter: blur(2px);
+    transition: filter var(--transition-normal) var(--ease-smooth);
+  }
+  .hover-reveal:hover {
+    filter: blur(0);
+  }
+
+  /* — Color shift: text goes primary on hover — */
+  .hover-text-primary {
+    transition: color var(--transition-fast) var(--ease-smooth);
+  }
+  .hover-text-primary:hover {
+    color: var(--color-primary);
+  }
+
+  /* — Underline slide: underline slides in from left — */
+  .hover-underline {
+    position: relative;
+  }
+  .hover-underline::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--color-primary);
+    transition: width var(--transition-normal) var(--ease-smooth);
+  }
+  .hover-underline:hover::after {
+    width: 100%;
+  }
+
+  /* — Background fill: bg fades in — */
+  .hover-fill {
+    transition: background-color var(--transition-normal) var(--ease-smooth);
+  }
+  .hover-fill:hover {
+    background-color: var(--color-muted);
+  }
+
+  /* — Rotate: subtle rotation — */
+  .hover-rotate {
+    transition: transform var(--transition-normal) var(--ease-spring);
+  }
+  .hover-rotate:hover {
+    transform: rotate(3deg);
+  }
+
+  /* — Tilt 3D: perspective-based tilt — */
+  .hover-tilt {
+    transition: transform var(--transition-normal) var(--ease-spring);
+    transform-style: preserve-3d;
+    perspective: 800px;
+  }
+  .hover-tilt:hover {
+    transform: perspective(800px) rotateX(2deg) rotateY(-2deg);
+  }
+
+  /* — Pop: scale + shadow combo — */
+  .hover-pop {
+    transition:
+      transform var(--transition-fast) var(--ease-spring),
+      box-shadow var(--transition-fast) var(--ease-smooth);
+  }
+  .hover-pop:hover {
+    transform: scale(1.03) translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* — Scrollbar: hide completely — */
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* — Magnetic press: scale down (pressed feel) — */
+  .hover-press {
+    transition: transform var(--transition-fast) var(--ease-smooth);
+  }
+  .hover-press:hover {
+    transform: scale(0.97);
+  }
+
+  /* — Shimmer */
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .shimmer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.2),
+      transparent
+    );
+    animation: shimmer 2s infinite;
+  }
+
+  .pulse-glow {
+    animation: pulseGlow 2s ease-in-out infinite;
+  }
+  .ripple-container {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Gradient helpers */
+  .gradient-glow-primary {
+    box-shadow: var(--shadow-primary-glow);
+  }
+  .gradient-glow-accent {
+    box-shadow: var(--shadow-accent-glow);
+  }
+
+  .bg-gradient-primary {
+    background: linear-gradient(
+      135deg,
+      var(--brand-500) 0%,
+      var(--brand-900) 100%
+    );
+    backdrop-filter: blur(var(--glass-blur));
+  }
+  .bg-gradient-accent {
+    background: linear-gradient(
+      135deg,
+      var(--accent-500) 0%,
+      var(--accent-700) 100%
+    );
+    backdrop-filter: blur(var(--glass-blur));
+  }
+}
+
+/* =============================================================================
+   REDUCED MOTION
+   Movement stops; fades, colours and spinners stay, so state is still visible.
+   ============================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-in"],
+  [class*="animate-out"] {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+  }
+  [class*="hover-"]:hover {
+    transform: none !important;
+  }
+}

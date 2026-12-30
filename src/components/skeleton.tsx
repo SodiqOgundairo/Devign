@@ -37,9 +37,9 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
     | "avatar"
     | "avatar-lg";
   /** Tailwind height class value, e.g. "6", "10", "48" */
-  height?: string;
+  height?: string | number;
   /** Tailwind width class value, e.g. "40", "full", "1/2" */
-  width?: string;
+  width?: string | number;
   /** Use glass background. Default: false. */
   glass?: boolean;
 }
@@ -59,6 +59,22 @@ const sizePresets: Record<
   "avatar-lg": "h-12 w-12 rounded-full",
 };
 
+/**
+ * Accepts what a Tailwind size class would ("40", "full", "1/2") or any CSS
+ * length. Set as a style, because a class name built at runtime never exists
+ * in the compiled stylesheet.
+ */
+function toSize(input?: string | number): string | undefined {
+  if (input === undefined || input === "") return undefined;
+  const value = String(input);
+  if (value === "full") return "100%";
+  if (value === "px") return "1px";
+  if (/^\d+(\.\d+)?$/.test(value)) return `calc(var(--spacing, 0.25rem) * ${value})`;
+  const fraction = value.match(/^(\d+)\/(\d+)$/);
+  if (fraction) return `${(Number(fraction[1]) / Number(fraction[2])) * 100}%`;
+  return value.replace(/^\[(.*)\]$/, "$1");
+}
+
 const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
   (
     {
@@ -69,11 +85,12 @@ const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
       height,
       width,
       glass = false,
+      style,
       ...props
     },
     ref,
   ) => {
-    const baseClasses = glass ? "glass-card bg-muted" : "bg-muted";
+    const baseClasses = glass ? "glass-card" : "bg-muted";
 
     const variantClasses = {
       text: "h-4 w-full rounded",
@@ -90,14 +107,13 @@ const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
     return (
       <div
         ref={ref}
+        aria-hidden="true"
+        style={{ height: toSize(height), width: toSize(width), ...style }}
         className={cn(
           baseClasses,
           // Size preset takes priority over variant default
           size ? sizePresets[size] : variantClasses[variant],
           animationClasses[animation],
-          // Explicit height/width override everything
-          height && `h-${height}`,
-          width && `w-${width}`,
           className,
         )}
         {...(props as any)}

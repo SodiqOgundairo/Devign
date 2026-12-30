@@ -72,6 +72,13 @@ const positionClasses: Record<Position, string> = {
   bottom: "inset-x-0 bottom-0",
 };
 
+const edgeBorder: Record<Position, string> = {
+  right: "border-l",
+  left: "border-r",
+  top: "border-b",
+  bottom: "border-t",
+};
+
 const isHorizontal = (p: Position) => p === "left" || p === "right";
 
 // ── Glass class lookup (module-level) ──
@@ -89,7 +96,7 @@ const DrawerOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-overlay bg-black/50 backdrop-blur-sm",
+      "fixed inset-0 z-overlay z-[var(--z-overlay,200)] bg-black/50 backdrop-blur-sm",
       "data-[state=open]:animate-in data-[state=closed]:animate-out",
       "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className,
@@ -134,14 +141,15 @@ const DrawerContent = React.forwardRef<
     const anim = slideAnimations[position];
 
     const panelClasses = cn(
-      "fixed z-drawer flex flex-col shadow-xl",
+      "fixed z-drawer z-[var(--z-drawer,200)] flex flex-col shadow-xl",
       positionClasses[position],
       horizontal
         ? ["w-full", hSizeClasses[size], "h-full"]
         : ["h-auto", vSizeClasses[size], "w-full"],
       glass
         ? drawerGlassClasses[glass as GlassLevel]
-        : "bg-card text-card-foreground border-l border-border",
+        : "bg-card text-card-foreground border-border",
+      !glass && edgeBorder[position],
       // Radix CSS animations
       "duration-300 ease-in-out",
       "data-[state=open]:animate-in data-[state=closed]:animate-out",
@@ -203,7 +211,7 @@ const DrawerHeader: React.FC<DrawerHeaderProps> = ({
       )}
     </div>
     {!hideClose && (
-      <DialogPrimitive.Close className="rounded-lg p-2 hover:bg-muted transition-colors shrink-0">
+      <DialogPrimitive.Close className="rounded-lg p-2 hover:bg-muted transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>

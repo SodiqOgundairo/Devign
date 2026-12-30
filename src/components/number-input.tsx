@@ -1,7 +1,10 @@
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion } from "../lib/motion";
 import { Minus, Plus } from "lucide-react";
+import { useFieldControl } from "../lib/field";
 import { cn } from "../lib/utils";
+
+const decimalsOf = (n: number) => String(n).split(".")[1]?.length ?? 0;
 
 export interface NumberInputProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -30,20 +33,55 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       disabled,
       error,
       hint,
+      id,
+      defaultValue,
+      onBlur,
       ...props
     },
     ref,
   ) => {
     const [internalValue, setInternalValue] = React.useState<number>(
-      value ?? 0,
+      value ?? (Number(defaultValue) || 0),
+    );
+    // What is being typed, while it is not yet a usable number ("", "-", or
+    // a value on its way up to `min`). Null when the field shows `current`.
+    const [draft, setDraft] = React.useState<string | null>(null);
+    const messageId = React.useId();
+    const field = useFieldControl(
+      { ...props, id },
+      { invalid: !!error, describedBy: error || hint ? messageId : undefined },
     );
 
     const current = value !== undefined ? value : internalValue;
 
     const set = (next: number) => {
+      const decimals = Math.max(decimalsOf(step), decimalsOf(current));
       const clamped = Math.min(Math.max(next, min), max);
-      setInternalValue(clamped);
-      onChange?.(clamped);
+      const clean = Number(clamped.toFixed(Math.min(decimals, 10)));
+      setInternalValue(clean);
+      setDraft(null);
+      if (clean !== current) onChange?.(clean);
+    };
+
+    const handleType = (text: string) => {
+      setDraft(text);
+      const next = parseFloat(text);
+      if (Number.isNaN(next) || next < min || next > max) return;
+      setInternalValue(next);
+      if (next !== current) onChange?.(next);
+    };
+
+    // Leaving the field settles it: clamp a number, or restore the last one.
+    const settle = () => {
+      if (draft === null) return;
+      const next = parseFloat(draft);
+      if (Number.isNaN(next)) setDraft(null);
+      else {
+        const clamped = Math.min(Math.max(next, min), max);
+        setInternalValue(clamped);
+        setDraft(null);
+        if (clamped !== current) onChange?.(clamped);
+      }
     };
 
     const sizeClasses = {
@@ -60,6 +98,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         <div
           className={cn(
             "inline-flex items-center bg-background border border-border rounded-xl overflow-hidden",
+            "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-1",
             error && "border-error",
             disabled && "opacity-50 cursor-not-allowed",
           )}
@@ -87,12 +126,12 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           <input
             ref={ref}
             type="number"
-            value={current}
-            min={min}
-            max={max}
+            value={draft ?? current}
+            min={Number.isFinite(min) ? min : undefined}
+            max={Number.isFinite(max) ? max : undefined}
             step={step}
             disabled={disabled}
-            onChange={(e) => set(parseFloat(e.target.value) || 0)}
+            onChange={(e) => handleType(e.target.value)}
             className={cn(
               "flex-1 min-w-0 text-center bg-transparent",
               "text-foreground font-medium",
@@ -102,6 +141,11 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
               className,
             )}
             {...(props as any)}
+            {...field}
+            onBlur={(e) => {
+              settle();
+              onBlur?.(e);
+            }}
           />
 
           {/* Increment */}
@@ -124,9 +168,9 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           </motion.button>
         </div>
 
-        {error && <p className="mt-1.5 text-xs text-error">{error}</p>}
+        {error && <p id={messageId} className="mt-1.5 text-xs text-[color:var(--color-error-ink,var(--color-error))]">{error}</p>}
         {hint && !error && (
-          <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
+          <p id={messageId} className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
         )}
       </div>
     );

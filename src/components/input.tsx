@@ -1,6 +1,7 @@
-import { motion } from "motion/react";
+import { motion } from "../lib/motion";
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { FieldContext, useFieldControl } from "../lib/field";
 import { cn } from "../lib/utils";
 import type { GlassLevel } from "./card";
 
@@ -55,11 +56,11 @@ const inputVariants = cva(
       state: {
         default: "",
         error: [
-          "border-error text-error",
+          "border-error text-[color:var(--color-error-ink,var(--color-error))]",
           "focus-visible:ring-error/50 focus-visible:border-error",
         ],
         success: [
-          "border-success text-success",
+          "border-success text-[color:var(--color-success-ink,var(--color-success))]",
           "focus-visible:ring-success/50 focus-visible:border-success",
         ],
       },
@@ -118,12 +119,21 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       hint,
       disabled,
       glass,
+      id,
+      onFocus,
+      onBlur,
       ...props
     },
     ref,
   ) => {
     const [isFocused, setIsFocused] = React.useState(false);
-    const hasError = !!error || state === "error";
+    const messageId = React.useId();
+    const invalid = !!error || state === "error";
+    const field = useFieldControl(
+      { ...props, id },
+      { invalid, describedBy: error || hint ? messageId : undefined },
+    );
+    const hasError = invalid || field["aria-invalid"] === true || field["aria-invalid"] === "true";
     const currentState = hasError ? "error" : state;
 
     // Resolve glass: plain variant never gets glass; others get md by default
@@ -153,7 +163,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         >
           {/* Left Addon */}
           {leftAddon && (
-            <div className="flex items-center border border-r-0 border-border rounded-l-xl px-3 h-10 bg-muted">
+            <div className="flex items-center border border-r-0 border-border rounded-l-xl px-3 self-stretch bg-muted">
               {leftAddon}
             </div>
           )}
@@ -185,17 +195,16 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             )}
             ref={ref}
             disabled={disabled}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
-            aria-invalid={hasError}
-            aria-describedby={
-              error
-                ? `${props.id}-error`
-                : hint
-                  ? `${props.id}-hint`
-                  : undefined
-            }
             {...(props as any)}
+            {...field}
+            onFocus={(e) => {
+              setIsFocused(true);
+              onFocus?.(e);
+            }}
+            onBlur={(e) => {
+              setIsFocused(false);
+              onBlur?.(e);
+            }}
           />
 
           {/* Right Icon with animation */}
@@ -214,7 +223,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
           {/* Right Addon */}
           {rightAddon && (
-            <div className="flex items-center border border-l-0 border-border rounded-r-xl px-3 h-10 bg-muted">
+            <div className="flex items-center border border-l-0 border-border rounded-r-xl px-3 self-stretch bg-muted">
               {rightAddon}
             </div>
           )}
@@ -226,8 +235,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             initial={{ opacity: 0, y: -10, height: 0 }}
             animate={{ opacity: 1, y: 0, height: "auto" }}
             exit={{ opacity: 0, y: -10, height: 0 }}
-            className="mt-1.5 text-xs text-error"
-            id={`${props.id}-error`}
+            className="mt-1.5 text-xs text-[color:var(--color-error-ink,var(--color-error))]"
+            id={messageId}
           >
             {error}
           </motion.p>
@@ -237,7 +246,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {hint && !error && (
           <p
             className="mt-1.5 text-xs text-muted-foreground"
-            id={`${props.id}-hint`}
+            id={messageId}
           >
             {hint}
           </p>
@@ -262,24 +271,31 @@ const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
       className={cn(
         "text-sm font-medium text-foreground leading-none",
         "peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
-        "transition-all duration-200 hover:translate-x-0.5",
         className,
       )}
       {...(props as any)}
     >
       {children}
-      {required && <span className="text-error ml-1">*</span>}
+      {required && <span className="text-[color:var(--color-error-ink,var(--color-error))] ml-1" aria-hidden="true">*</span>}
     </label>
   ),
 );
 Label.displayName = "Label";
 
 /**
- * FormField with staggered animations
+ * FormField — label, control, hint and error, wired together.
+ *
+ *   <FormField label="Email" hint="Work address" error={errors.email}>
+ *     <Input type="email" />
+ *   </FormField>
+ *
+ * Holds one control. It gets its id, description and invalid state from here;
+ * an `id` set on the control needs the same value in `htmlFor`.
  */
 export interface FormFieldProps {
-  label: string;
-  htmlFor: string;
+  label: React.ReactNode;
+  /** Id of the control. Generated when left out. */
+  htmlFor?: string;
   required?: boolean;
   error?: string;
   hint?: string;
@@ -296,6 +312,17 @@ const FormField: React.FC<FormFieldProps> = ({
   children,
   className,
 }) => {
+  const autoId = React.useId();
+  const id = htmlFor ?? autoId;
+  const labelId = `${autoId}-label`;
+  const messageId = `${autoId}-message`;
+  const describedBy = error || hint ? messageId : undefined;
+  const invalid = !!error;
+  const context = React.useMemo(
+    () => ({ id, labelId, describedBy, invalid, required }),
+    [id, labelId, describedBy, invalid, required],
+  );
+
   return (
     <motion.div
       className={cn("space-y-2", className)}
@@ -303,21 +330,22 @@ const FormField: React.FC<FormFieldProps> = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
     >
-      <Label htmlFor={htmlFor} required={required}>
+      <Label id={labelId} htmlFor={id} required={required}>
         {label}
       </Label>
-      {children}
+      <FieldContext.Provider value={context}>{children}</FieldContext.Provider>
       {error && (
         <motion.p
+          id={messageId}
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-xs text-error"
+          className="text-xs text-[color:var(--color-error-ink,var(--color-error))]"
         >
           {error}
         </motion.p>
       )}
       {hint && !error && (
-        <p className="text-xs text-muted-foreground">{hint}</p>
+        <p id={messageId} className="text-xs text-muted-foreground">{hint}</p>
       )}
     </motion.div>
   );
@@ -337,9 +365,15 @@ export interface TextareaProps
 }
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, variant = "default", state, error, hint, glass, ...props }, ref) => {
+  ({ className, variant = "default", state, error, hint, glass, id, onFocus, onBlur, ...props }, ref) => {
     const [isFocused, setIsFocused] = React.useState(false);
-    const hasError = !!error || state === "error";
+    const messageId = React.useId();
+    const invalid = !!error || state === "error";
+    const field = useFieldControl(
+      { ...props, id },
+      { invalid, describedBy: error || hint ? messageId : undefined },
+    );
+    const hasError = invalid || field["aria-invalid"] === true || field["aria-invalid"] === "true";
     const currentState = hasError ? "error" : state;
 
     const resolvedGlass =
@@ -362,22 +396,29 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             className,
           )}
           ref={ref}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          aria-invalid={hasError}
           {...(props as any)}
+          {...field}
+          onFocus={(e) => {
+            setIsFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setIsFocused(false);
+            onBlur?.(e);
+          }}
         />
         {error && (
           <motion.p
+            id={messageId}
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-1.5 text-xs text-error"
+            className="mt-1.5 text-xs text-[color:var(--color-error-ink,var(--color-error))]"
           >
             {error}
           </motion.p>
         )}
         {hint && !error && (
-          <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
+          <p id={messageId} className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
         )}
       </div>
     );

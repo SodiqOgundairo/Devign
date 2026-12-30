@@ -8,13 +8,14 @@ const Switch = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SwitchPrimitives.Root
     className={cn(
-      "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-border",
+      "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent",
       "transition-all duration-300",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       "disabled:cursor-not-allowed disabled:opacity-50",
-      "data-[state=checked]:bg-primary data-[state=checked]:border-primary",
+      "data-[state=checked]:bg-primary",
       // Uses CSS variable tokens — responds to .dark class correctly
-      "data-[state=unchecked]:bg-muted",
+      // Off needs 3:1 against the page to be seen at all (WCAG 1.4.11)
+      "data-[state=unchecked]:bg-muted-foreground/70",
       className,
     )}
     {...(props as any)}
@@ -22,8 +23,8 @@ const Switch = React.forwardRef<
   >
     <SwitchPrimitives.Thumb
       className={cn(
-        // bg-background resolves to white in light, dark surface in dark mode
-        "pointer-events-none block h-5 w-5 rounded-full bg-background shadow-md ring-0",
+        "pointer-events-none block h-5 w-5 rounded-full shadow-md ring-0",
+        "data-[state=unchecked]:bg-white data-[state=checked]:bg-primary-foreground",
         "transition-transform duration-300 ease-out",
         "data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0",
       )}

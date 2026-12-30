@@ -17,7 +17,8 @@ We will acknowledge your email within 48 hours and aim to provide an update with
 
 | Version | Supported |
 | ------- | --------- |
-| 1.x     | ✅        |
+| 3.x     | Yes       |
+| 2.x and older | No  |
 
 ## Security Best Practices
 

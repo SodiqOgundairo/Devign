@@ -1,5 +1,7 @@
 import * as React from "react";
-import { useSpring, useTransform, motion } from "motion/react";
+import { useReducedMotion, useSpring, useTransform } from "motion/react";
+import { motion } from "../lib/motion";
+import { useAnimated } from "../lib/config";
 import { cn } from "../lib/utils";
 
 /**
@@ -18,7 +20,7 @@ export interface AnimatedNumberProps
   value: number;
   /** Format function. Default: locale-aware integer formatting. */
   format?: (value: number) => string;
-  /** Animation duration in seconds. Default: 0.8. */
+  /** Animation duration in seconds. Ignored if `stiffness` or `damping` is set. */
   duration?: number;
   /** Spring stiffness. Default: 100. */
   stiffness?: number;
@@ -28,24 +30,49 @@ export interface AnimatedNumberProps
   animated?: boolean;
 }
 
-const defaultFormat = (n: number) =>
-  Number.isInteger(n) ? n.toLocaleString() : n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+/** Counts up with the decimals of the target, so 7 never flickers past 6.98. */
+const formatLike = (target: number) => {
+  const decimals = Math.min(2, String(target).split(".")[1]?.length ?? 0);
+  const formatter = new Intl.NumberFormat(undefined, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  return (n: number) => formatter.format(n);
+};
 
 const AnimatedNumber = React.forwardRef<HTMLSpanElement, AnimatedNumberProps>(
   (
     {
       value,
-      format = defaultFormat,
-      duration = 0.8,
-      stiffness = 100,
-      damping = 30,
-      animated = true,
+      format: formatProp,
+      duration,
+      stiffness,
+      damping,
+      animated: animatedProp,
       className,
       ...props
     },
     ref,
   ) => {
-    const spring = useSpring(0, { stiffness, damping, duration });
+    // The server cannot know this, so the first render has to match without it.
+    const prefersReduced = useReducedMotion();
+    const reduced = React.useSyncExternalStore(
+      () => () => {},
+      () => Boolean(prefersReduced),
+      () => false,
+    );
+    const animated = useAnimated(animatedProp) && !reduced;
+    const format = React.useMemo(
+      () => formatProp ?? formatLike(value),
+      [formatProp, value],
+    );
+    // Motion ignores a duration when stiffness or damping is set.
+    const spring = useSpring(
+      0,
+      duration !== undefined && stiffness === undefined && damping === undefined
+        ? { visualDuration: duration, bounce: 0 }
+        : { stiffness: stiffness ?? 100, damping: damping ?? 30 },
+    );
     const display = useTransform(spring, (latest) => format(latest));
 
     React.useEffect(() => {

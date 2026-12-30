@@ -1,28 +1,44 @@
 # Devign
 
-A React component library with **glassmorphism effects**, **premium micro-animations**, and a fully themeable design system built on Tailwind CSS v4.
+React components built on Radix, Tailwind CSS v4 and Motion. Accessible, light and dark, and themed from a few CSS variables. Glass effects are there when you want them.
 
 [![npm version](https://img.shields.io/npm/v/devign)](https://www.npmjs.com/package/devign)
 [![npm downloads](https://img.shields.io/npm/dm/devign)](https://www.npmjs.com/package/devign)
 [![license](https://img.shields.io/npm/l/devign)](./LICENSE)
 
-**[Live Demo →](https://devign-ui.vercel.app)**: See all components in action with light/dark mode toggle.
+**[See every component live at devign.gr8qm.com](https://devign.gr8qm.com)**
 
-> **🎨 Want to customize the theme?** Run `npx devign init` to generate a ready-made theme file with every design token: then just tweak the values you want. See [Customization](#customization).
+```bash
+npm install devign
+```
 
-> **Migrating from yems-ui?** Just change your import: `devign` is a drop-in replacement. See [Migration](#migration-from-yems-ui).
+```css
+@import "tailwindcss";
+@import "devign/theme.css";
+```
+
+```tsx
+import { Button } from "devign";
+
+<Button>Save changes</Button>
+```
+
+Coming from `yems-ui`? See [Migration](#migration-from-yems-ui).
 
 ---
 
 ## Table of Contents
 
 - [Installation](#installation)
+- [Imports](#imports-and-tree-shaking)
+- [Next.js](#nextjs-and-server-components)
 - [Setup](#setup)
 - [Customization (one command)](#customization)
 - [Theming](#theming)
-- [Components](#components)
+- [Components](#components) ([new in 3.2](#new-in-32))
 - [Dark Mode](#dark-mode)
 - [TypeScript](#typescript)
+- [Fonts](#fonts)
 - [Migration from yems-ui](#migration-from-yems-ui)
 
 ---
@@ -47,11 +63,26 @@ npm install react react-dom
 
 ## Imports and tree-shaking
 
-Import from the barrel, or deep-import a single component. Both are tree-shakeable (the package sets `"sideEffects": false`):
+Import from the barrel, or deep-import a single component. Both are tree-shakeable (only the stylesheets are marked as having side effects):
 
 ```ts
 import { Button, Card } from "devign";   // barrel
 import { Button } from "devign/button";  // subpath (pulls only Button + shared chunks)
+```
+
+### Next.js and server components
+
+Components carry `"use client"`, so you can render them from a server component without a wrapper of your own. The helpers that have to run on the server have their own entries:
+
+```tsx
+import { cn } from "devign/utils";
+import { buttonVariants, badgeVariants } from "devign/variants";
+```
+
+To style a link as a button, use `asChild`:
+
+```tsx
+<Button asChild variant="outline"><Link href="/pricing">See pricing</Link></Button>
 ```
 
 > The full design-token contract (every CSS variable, light and dark defaults, and the z-index layer order) is documented in [docs/THEMING.md](./docs/THEMING.md).
@@ -60,7 +91,7 @@ import { Button } from "devign/button";  // subpath (pulls only Button + shared 
 
 ## Setup
 
-Devign requires **Tailwind CSS v4** and the `@tailwindcss/vite` plugin.
+Devign requires **Tailwind CSS v4**. These steps use Vite. On Next.js, use `@tailwindcss/postcss` instead of the plugin in steps 1 and 2.
 
 ### 1. Install Tailwind CSS v4
 
@@ -87,15 +118,14 @@ In your app's entry CSS file (e.g. `src/index.css`):
 
 ```css
 @import "tailwindcss";
-
-/* Tell Tailwind to scan devign's dist folder for class names */
-@source "../node_modules/devign/dist";
-
-/* Import the design system tokens and base styles */
-@import "devign/styles.css";
+@import "devign/theme.css";
 ```
 
-> The `@source` directive is required. Without it, Tailwind won't generate the utility classes used by Devign components.
+That one file holds the tokens, dark mode, animations and the scan path for Devign's classes.
+
+> **Already using `@source` with `devign/styles.css`?** It still works, so there is no need to change. `devign/theme.css` is smaller, because Tailwind builds only what you use.
+>
+> **Not running Tailwind yourself?** Import `devign/styles.css` on its own. It is fully compiled.
 
 ### 4. Generate a theme file
 
@@ -108,7 +138,7 @@ npx devign init
 This creates `src/devign.css` with every design token ready to customize. Import it after Devign styles in your CSS:
 
 ```css
-@import "./devign.css"; /* add this line after @import "devign/styles.css" */
+@import "./devign.css"; /* add this line after @import "devign/theme.css" */
 ```
 
 See [Customization](#customization) for full details.
@@ -166,8 +196,7 @@ This creates **`src/devign.css`** with all of Devign's design tokens pre-filled 
 
 ```css
 @import "tailwindcss";
-@source "../node_modules/devign/dist";
-@import "devign/styles.css";
+@import "devign/theme.css";
 @import "./devign.css";          /* ← your overrides */
 ```
 
@@ -236,8 +265,7 @@ Add this to your CSS file after importing Devign styles:
 
 ```css
 @import "tailwindcss";
-@source "../node_modules/devign/dist";
-@import "devign/styles.css";
+@import "devign/theme.css";
 
 /* Override just what you want to change */
 :root {
@@ -281,8 +309,8 @@ These are what components use internally. You can override these individually if
 | `--color-background`         | `--neutral-100` | Page background                     |
 | `--color-foreground`         | `--neutral-900` | Body text                           |
 | `--color-muted`              | `--neutral-100` | Subtle backgrounds                  |
-| `--color-muted-foreground`   | `--neutral-500` | Placeholder / hint text             |
-| `--color-border`             | `--neutral-200` | Borders and dividers                |
+| `--color-muted-foreground`   | `--neutral-600` | Placeholder / hint text             |
+| `--color-border`             | `--neutral-300` | Borders and dividers                |
 | `--color-ring`               | `--brand-500`   | Focus ring color                    |
 
 #### Shape & spacing
@@ -381,8 +409,7 @@ These are what components use internally. You can override these individually if
 
 ```css
 @import "tailwindcss";
-@source "../node_modules/devign/dist";
-@import "devign/styles.css";
+@import "devign/theme.css";
 
 /* A blue/teal theme with softer radius and minimal glass */
 :root {
@@ -407,6 +434,14 @@ These are what components use internally. You can override these individually if
 }
 ```
 
+### Turning animation down
+
+`prefers-reduced-motion` is followed automatically. To switch entrance animation off for a whole app, wrap it once. An `animated` prop on a component still wins.
+
+```tsx
+<DevignProvider animated={false}>{children}</DevignProvider>
+```
+
 ### Per-component override via className
 
 Every component accepts a `className` prop for one-off overrides without touching theme variables:
@@ -426,6 +461,101 @@ Every component accepts a `className` prop for one-off overrides without touchin
 ---
 
 ## Components
+
+### New in 3.2
+
+| Component | Use it for |
+| --- | --- |
+| `SegmentedControl` | One choice from a few, all in view |
+| `RadioCard` | Radio options with a description or price |
+| `CheckboxField`, `SwitchField`, `CheckboxGroup` | Choices with label, help and error wired in |
+| `SearchInput`, `PasswordInput`, `CurrencyInput` | Search with clear, password with show, money by locale |
+| `InputOTP` | One-time codes, with paste and autofill |
+| `TagsInput` | A list of short typed values |
+| `DateRangePicker` | First and last day, with shortcuts |
+| `FileDropzone` | Choosing and checking files |
+| `AlertDialog`, `ConfirmDialog` | Questions that need an answer. `ConfirmDialog` waits for a promise |
+| `ContextMenu`, `HoverCard`, `InfoTip` | Right-click actions, link previews, help that opens on tap |
+| `Stepper`, `DetailList` | Progress through steps, labels with values |
+| `CopyButton`, `CopyableValue`, `VisuallyHidden` | Copying, and text for screen readers |
+
+#### Fields
+
+`FormField` gives the control inside it an id, hint, error and required state.
+
+```tsx
+<FormField label="Amount" hint="Before VAT" required>
+  <CurrencyInput currency="GBP" locale="en-GB" />
+</FormField>
+
+<FormField label="Password" error="Use at least 12 characters">
+  <PasswordInput autoComplete="new-password" />
+</FormField>
+
+<FormField label="Code">
+  <InputOTP groupSize={3} />
+</FormField>
+
+<FormField label="Topics">
+  <TagsInput defaultValue={["Design"]} />
+</FormField>
+```
+
+#### Choices
+
+```tsx
+<SegmentedControl
+  aria-label="Period"
+  defaultValue="month"
+  options={[
+    { value: "week", label: "Week" },
+    { value: "month", label: "Month" },
+  ]}
+/>
+
+<RadioGroup aria-label="Delivery" defaultValue="post">
+  <RadioCard value="post" title="Post" description="2 to 3 days" aside="£4.00" />
+  <RadioCard value="collect" title="Collect" aside="Free" />
+</RadioGroup>
+
+<SwitchField label="Weekly summary" description="Sent on Mondays" />
+```
+
+#### Dates and files
+
+```tsx
+<DateRangePicker format="dd/mm/yyyy" />
+
+<FileDropzone multiple accept="image/*,.pdf" maxSize={5 * 1024 * 1024} hint="Up to 5 MB each" />
+```
+
+#### Asking before something serious
+
+The dialog stays open and shows progress until your promise settles.
+
+```tsx
+<ConfirmDialog
+  trigger={<Button variant="destructive">Delete project</Button>}
+  title="Delete this project?"
+  description="Its 14 files go with it."
+  confirmLabel="Delete project"
+  destructive
+  onConfirm={async () => { await deleteProject(); }}
+/>
+```
+
+#### Showing details
+
+```tsx
+<DetailList>
+  <DetailItem label="Status">Active</DetailItem>
+  <DetailItem label="Account number">
+    <CopyableValue label="account number" value="12345678" />
+  </DetailItem>
+</DetailList>
+
+<Stepper current={1} steps={[{ title: "Details" }, { title: "Payment" }, { title: "Review" }]} />
+```
 
 ### Button
 
@@ -1023,6 +1153,67 @@ import { Container, Stack, Grid, Divider } from "devign";
 
 ---
 
+### Drawer
+
+```tsx
+<Drawer>
+  <DrawerTrigger asChild><Button>Filters</Button></DrawerTrigger>
+  <DrawerContent position="right" size="md">
+    <DrawerHeader title="Filters" description="Narrow the list" />
+    <DrawerBody>Your fields</DrawerBody>
+    <DrawerFooter><Button>Show results</Button></DrawerFooter>
+  </DrawerContent>
+</Drawer>
+```
+
+### Dates and times
+
+```tsx
+<DatePicker format="dd/mm/yyyy" onChange={(date) => console.log(date)} />
+<TimePicker use24Hour step={15} onChange={(time) => console.log(time)} />
+<Calendar onChange={(date) => console.log(date)} />
+```
+
+### Slider
+
+```tsx
+const [volume, setVolume] = useState<number | [number, number]>(40);
+const [price, setPrice] = useState<number | [number, number]>([20, 80]);
+
+<Slider aria-label="Volume" value={volume} onChange={setVolume} showValue />
+<Slider thumbLabels={["Lowest price", "Highest price"]} value={price} onChange={setPrice} formatValue={(v) => `£${v}`} />
+```
+
+### Toggle, Collapsible and ScrollArea
+
+```tsx
+const [style, setStyle] = useState<string | string[]>(["bold"]);
+
+<ToggleGroup multiple aria-label="Text style" value={style} onValueChange={setStyle}>
+  <ToggleGroupItem value="bold">Bold</ToggleGroupItem>
+  <ToggleGroupItem value="italic">Italic</ToggleGroupItem>
+</ToggleGroup>
+
+<Collapsible>
+  <CollapsibleTrigger>More details</CollapsibleTrigger>
+  <CollapsibleContent>Hidden until asked for</CollapsibleContent>
+</Collapsible>
+
+<ScrollArea className="h-64">Long content</ScrollArea>
+```
+
+### AnimatedNumber, Hoverable and IconButton
+
+```tsx
+<AnimatedNumber value={1234} />
+
+<Hoverable effect={["lift", "glow"]}>
+  <Card>Reacts to the pointer</Card>
+</Hoverable>
+
+<IconButton aria-label="Search"><SearchIcon /></IconButton>
+```
+
 ### Other components
 
 | Component      | Import                                                                        | Notes                                              |
@@ -1035,7 +1226,7 @@ import { Container, Stack, Grid, Divider } from "devign";
 | `EmptyState`   | `EmptyState`                                                                  | Props: `title`, `description`, `icon`, `action`    |
 | `Pagination`   | `Pagination`                                                                  | Props: `currentPage`, `totalPages`, `onPageChange` |
 | `Popover`      | `Popover, PopoverTrigger, PopoverContent`                                     | Radix-based                                        |
-| `Progress`     | `Progress`                                                                    | Accepts `value` (0–100)                            |
+| `Progress`     | `Progress`                                                                    | Accepts `value` (0 to 100)                            |
 | `RadioGroup`   | `RadioGroup, RadioGroupItem`                                                  | Controlled via `value` + `onValueChange`           |
 | `Separator`    | `Separator`                                                                   | Horizontal or vertical divider                     |
 | `Switch`       | `Switch`                                                                      | Controlled via `checked` + `onCheckedChange`       |
@@ -1121,7 +1312,7 @@ import type {
 | Framework                | Notes                                                                             |
 | ------------------------ | --------------------------------------------------------------------------------- |
 | **Vite**                 | Full support. See setup above.                                                    |
-| **Next.js App Router**   | Add `"use client"` to files using hooks or event handlers. CSS setup is the same. |
+| **Next.js App Router**   | Install `@tailwindcss/postcss` instead of the Vite plugin. CSS setup is the same. See [Next.js](#nextjs-and-server-components). |
 | **Next.js Pages Router** | Import styles in `_app.tsx`. Works without `"use client"`.                        |
 | **Remix**                | Import styles in `root.tsx` links export.                                         |
 | **Astro**                | Use inside `.tsx` components with `client:load` or `client:visible`.              |
@@ -1173,14 +1364,9 @@ Override the CSS token in your stylesheet (after importing Devign styles):
 
 ---
 
-## Live Theme Builder
+## Try your colours
 
-The [live demo](https://devign-ui.vercel.app) includes an interactive **Theme Builder** panel: click the **Customize** button in the bottom-right corner to:
-
-- Pick from preset themes (Ocean, Forest, Rose, Slate, Sharp, Pill, Snappy)
-- Adjust primary and accent colors with a color picker
-- Tune border radius, glass blur, and animation speed with sliders
-- Copy the generated CSS to paste directly into your project
+Every page of [devign.gr8qm.com](https://devign.gr8qm.com) has a **Theme** panel. Change the colours, corners or blur, watch every component follow, then copy the CSS into your project. The [Builder](https://devign.gr8qm.com/builder) puts components together and gives you the code.
 
 ---
 
@@ -1249,8 +1435,7 @@ npm install devign
 ```diff
 - @source "../node_modules/yems-ui/dist";
 - @import "yems-ui/styles.css";
-+ @source "../node_modules/devign/dist";
-+ @import "devign/styles.css";
++ @import "devign/theme.css";
 ```
 
 That's it. No component changes, no prop changes, no breaking changes.

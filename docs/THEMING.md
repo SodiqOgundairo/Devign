@@ -2,14 +2,14 @@
 
 Every Devign component is styled entirely through CSS custom properties (design tokens). This document is the authoritative list of those tokens: what each one does, and its light and dark defaults.
 
-> **You usually do not need this.** Importing `devign/styles.css` defines every token below with sensible defaults, so components render correctly out of the box. Read on only if you are hand-rolling a theme, overriding specific tokens, or debugging an unstyled component.
+> **You usually do not need this.** Importing `devign/theme.css` defines every token below with sensible defaults, so components render correctly out of the box. Read on only if you are hand-rolling a theme, overriding specific tokens, or debugging an unstyled component.
 
 ## How the token system works
 
 There are two layers:
 
 ```
-Layer 1 — Raw palette        Layer 2 — Semantic tokens        Components
+Layer 1, Raw palette        Layer 2, Semantic tokens        Components
 --brand-500: #5000ab    ->   --color-primary: var(--brand-500)   ->  bg-primary
 --accent-500: #e3b23c   ->   --color-accent: var(--accent-500)   ->  bg-accent
 ```
@@ -26,14 +26,44 @@ npx devign init
 
 Components read these variables by name. If a required token is missing or misnamed, the component renders without that style and **there is no build error**. The two ways to avoid this:
 
-1. Import `devign/styles.css` (recommended). It provides defaults for every token, so your overrides are additive and a typo only loses that one override, not the whole component.
-2. If you define tokens entirely by hand (no `devign/styles.css`), you must define every token in the Required set below, in both `:root` and your dark selector.
+1. Import `devign/theme.css` (recommended). It provides defaults for every token, so your overrides are additive and a typo only loses that one override, not the whole component.
+2. If you define tokens entirely by hand (no `devign/theme.css`), you must define every token in the Required set below, in both `:root` and your dark selector.
+
+---
+
+## Rebranding: the short list
+
+Set these and leave the rest.
+
+```css
+:root {
+  --brand-500: #0b6bcb;   /* main colour: buttons, links, focus ring */
+  --brand-900: #0a2540;   /* secondary */
+  --accent-500: #f2b705;  /* highlight */
+  --accent-700: #b45309;  /* ember */
+  --color-primary-foreground: #ffffff; /* text on the main colour */
+  --color-accent-foreground: #171717;  /* text on the highlight */
+  --radius: 10px;
+  --font-sans: "Your Font", system-ui, sans-serif;
+  --font-display: "Your Font", system-ui, sans-serif;
+}
+```
+
+Always set a colour and its `-foreground` together: menus and lists use the accent pair for the highlighted row.
+
+## Text colours
+
+A brand colour that works as a button is often too pale, or in dark mode too deep, to read as text. Links, soft and outline badges, alerts and error messages use an `-ink` version, worked out from your own colour for each theme:
+
+`--color-primary-ink`, `--color-secondary-ink`, `--color-accent-ink`, `--color-ember-ink`, `--color-destructive-ink`, `--color-success-ink`, `--color-warning-ink`, `--color-error-ink`
+
+Override one if you want an exact shade. If you define every token by hand and leave these out, the plain colour is used.
 
 ---
 
 ## Required semantic tokens (Layer 2)
 
-These are read directly by components. Define all of them if you are not importing `devign/styles.css`.
+These are read directly by components. Define all of them if you are not importing `devign/theme.css`.
 
 | Token | Role | Light default | Dark default |
 | --- | --- | --- | --- |
@@ -113,13 +143,14 @@ Overlay components read these instead of a hardcoded value, so you control stack
 
 | Token | Default | Used by |
 | --- | --- | --- |
-| `--z-overlay` | `100` | Dialog / Drawer overlays |
-| `--z-popover` | `150` | Popover, Select, Dropdown content |
+| `--z-overlay` | `200` | Dialog / Drawer overlays |
+| `--z-popover` | `300` | Popover, Select, Dropdown content |
 | `--z-dialog` | `200` | Dialog content |
 | `--z-drawer` | `200` | Drawer content |
-| `--z-tooltip` | `250` | Tooltip |
+| `--z-toast` | `400` | Toasts |
+| `--z-tooltip` | `500` | Tooltip |
 
-Intended order: tooltip > dialog / drawer > popover > overlay.
+Order, top first: tooltip, toast, popover, then dialog and drawer. Popovers sit above dialogs so a select inside a dialog opens on top of it.
 
 ---
 
@@ -131,7 +162,7 @@ Devign declares font tokens but does not load fonts. You choose how to load them
 | --- | --- |
 | `--font-sans` | `"Poppins", ui-sans-serif, system-ui, sans-serif` |
 | `--font-display` | `"Otama EP", ui-serif, Georgia, serif` |
-| `--font-mono` | `ui-monospace, "Cascadia Code", "Fira Code", monospace` |
+| `--font-mono` | `ui-monospace, "Cascadia Code", "Fira Code", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace` |
 
 ---
 
@@ -152,7 +183,7 @@ Set the transition tokens to `0ms` to honour reduced-motion preferences globally
 
 ## Dark mode
 
-Dark mode is activated by a `.dark` class on `<html>`. The `.dark` block in `devign/styles.css` re-declares the background, foreground, border, glass, and shadow tokens, so dark mode works without extra setup. If you hand-roll tokens, re-declare every token marked with a dark default above under your dark selector, or cards and surfaces will stay light in dark mode.
+Dark mode is activated by a `.dark` class on `<html>`. The `.dark` block in `devign/theme.css` re-declares the background, foreground, border, glass, and shadow tokens, so dark mode works without extra setup. If you hand-roll tokens, re-declare every token marked with a dark default above under your dark selector, or cards and surfaces will stay light in dark mode.
 
 ```css
 .dark {
@@ -171,8 +202,7 @@ Override just the palette; every component follows:
 
 ```css
 @import "tailwindcss";
-@source "../node_modules/devign/dist";
-@import "devign/styles.css";
+@import "devign/theme.css";
 
 :root {
   --brand-500: #0ea5e9; /* primary */

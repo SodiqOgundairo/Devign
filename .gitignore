@@ -26,6 +26,7 @@ Thumbs.db
 .turbo/
 .turbo
 dist/
+dist-site/
 
 # IDE
 .vscode/

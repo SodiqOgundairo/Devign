@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { motion } from "motion/react";
+import { motion } from "../lib/motion";
+import { useAnimated } from "../lib/config";
 import { cn } from "../lib/utils";
 
 /**
@@ -31,12 +32,12 @@ const toggleVariants = cva(
         default: [
           "bg-transparent text-muted-foreground",
           "hover:bg-muted hover:text-foreground",
-          "data-[state=on]:bg-primary/10 data-[state=on]:text-primary",
+          "data-[state=on]:bg-primary/10 data-[state=on]:text-[color:var(--color-primary-ink,var(--color-primary))]",
         ],
         outline: [
           "border border-border bg-transparent text-muted-foreground",
           "hover:bg-muted hover:text-foreground",
-          "data-[state=on]:bg-primary/10 data-[state=on]:text-primary data-[state=on]:border-primary",
+          "data-[state=on]:bg-primary/10 data-[state=on]:text-[color:var(--color-primary-ink,var(--color-primary))] data-[state=on]:border-primary",
         ],
         filled: [
           "bg-muted text-muted-foreground",
@@ -82,17 +83,21 @@ const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(
       pressed: controlledPressed,
       defaultPressed = false,
       onPressedChange,
-      animated = true,
+      animated: animatedProp,
+      onClick,
       children,
       ...props
     },
     ref,
   ) => {
+    const animated = useAnimated(animatedProp);
     const [internalPressed, setInternalPressed] = React.useState(defaultPressed);
     const isControlled = controlledPressed !== undefined;
     const pressed = isControlled ? controlledPressed : internalPressed;
 
-    const handleClick = () => {
+    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+      onClick?.(e);
+      if (e.defaultPrevented) return;
       const next = !pressed;
       if (!isControlled) setInternalPressed(next);
       onPressedChange?.(next);
@@ -107,8 +112,7 @@ const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(
       <Comp
         ref={ref}
         type="button"
-        role="switch"
-        aria-checked={pressed}
+        aria-pressed={pressed}
         data-state={pressed ? "on" : "off"}
         onClick={handleClick}
         className={cn(toggleVariants({ variant, size }), className)}
@@ -162,7 +166,7 @@ const ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(
       multiple = false,
       variant,
       size,
-      animated = true,
+      animated,
       children,
       ...props
     },
@@ -170,7 +174,7 @@ const ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(
   ) => {
     const handleValueChange = (itemValue: string) => {
       if (multiple) {
-        const arr = Array.isArray(value) ? value : [value];
+        const arr = Array.isArray(value) ? value : value ? [value] : [];
         const next = arr.includes(itemValue)
           ? arr.filter((v) => v !== itemValue)
           : [...arr, itemValue];
