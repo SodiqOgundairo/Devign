@@ -5,8 +5,10 @@ You need React 18 or newer and Tailwind CSS v4.
 ## Install
 
 ```bash
-npm install devign
+npm install https://github.com/SodiqOgundairo/Devign/releases/download/v3.2.0/devign-3.2.0.tgz
 ```
+
+These pages describe 3.2.0, which is not on npm yet, so install it from GitHub for now. Once it is on npm, `npm install devign` will do the same job.
 
 If Tailwind is not in your project yet:
 
