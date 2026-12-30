@@ -2,7 +2,7 @@
 
 ## Working on it
 
-Needs Node 20 or later and pnpm.
+Needs Node 24 or later and pnpm.
 
 ```bash
 pnpm install
