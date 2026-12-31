@@ -4,7 +4,7 @@
 
 ## Set up
 
-1. `npm install devign`
+1. `npm install https://github.com/SodiqOgundairo/Devign/releases/download/v3.3.0/devign-3.3.0.tgz` (3.3.0 is not on npm yet; `npm install devign` gives 3.1, which lacks `theme.css` and the newer components)
 2. In your CSS: `@import "tailwindcss";` then `@import "devign/theme.css";`
 3. `import { Button } from "devign"`
 
@@ -61,6 +61,7 @@ Each file is its own entry, for example `devign/button`.
 - `devign/number-input`: NumberInput
 - `devign/pagination`: Pagination
 - `devign/password-input`: PasswordInput
+- `devign/phone-input`: PhoneInput
 - `devign/popover`: Popover, PopoverContent, PopoverTrigger
 - `devign/progress`: Progress
 - `devign/radio-card`: RadioCard

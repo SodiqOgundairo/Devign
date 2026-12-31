@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { type HTMLMotionProps } from "motion/react";
-import { motion } from "../lib/motion";
+import { motion, settle } from "../lib/motion";
 import { useAnimated } from "../lib/config";
 import { cn } from "../lib/utils";
 
@@ -127,7 +127,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
           ? {
               whileHover: { y: -4, scale: 1.01 },
               whileTap: { scale: 0.99 },
-              transition: { type: "spring", stiffness: 300, damping: 20 },
+              transition: settle,
             }
           : {
               transition: { duration: 0.3, ease: "easeOut" },
@@ -345,7 +345,7 @@ const StatCard: React.FC<StatCardProps> = ({
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       whileHover={{ y: -6, scale: 1.02 }}
-      transition={{ type: "spring", stiffness: 300, damping: 20 }}
+      transition={settle}
     >
       {content}
     </motion.div>

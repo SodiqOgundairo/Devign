@@ -1,4 +1,4 @@
-import { Button, CopyableValue } from "devign";
+import { Button, CopyButton } from "devign";
 import { GROUPS } from "../components";
 import { Bookings } from "../parts/bookings";
 import { PresetPicker } from "../parts/theme-panel";
@@ -17,7 +17,7 @@ export function HomePage() {
         </p>
         <div className="flex max-w-full flex-wrap items-center gap-3">
           <Button asChild><a href="/start">Get started</a></Button>
-          <CopyableValue value="npm install devign" label="install command" className="font-mono text-sm" />
+          <CopyButton variant="outline" value="npm install https://github.com/SodiqOgundairo/Devign/releases/download/v3.3.0/devign-3.3.0.tgz">Copy install command</CopyButton>
         </div>
       </div>
 

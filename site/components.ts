@@ -96,6 +96,10 @@ export const GROUPS: Array<{ title: string; pages: ComponentPage[] }> = [
       page("password-input", "Password input", "A password field people can check before they send it.", [["basic", "New password"]], { aka: "secret show hide" }),
       page("number-input", "Number input", "A small whole number with minus and plus.", [["basic", "Quantity"]], { instead: [{ when: "Money", use: "currency-input" }, { when: "A rough amount in a range", use: "slider" }], keys: [["Up and Down", "One step up or down"]], aka: "stepper quantity spinner" }),
       page("currency-input", "Currency input", "Money, written the way the locale writes it.", [["basic", "Two currencies"]], { aka: "money price amount" }),
+      page("phone-input", "Phone input", "A phone number from any country, saved in one form you can dial.", [
+        ["basic", "Any country"],
+        ["countries", "A few countries"],
+      ], { keys: [["Enter or Space on the code", "Opens the countries"], ["Up and Down", "Moves through them"]], aka: "telephone mobile country code tel e164 phonefield" }),
       page("input-otp", "Code input", "One-time codes. Paste and autofill both work.", [
         ["basic", "Six digits"],
         ["error", "With an error"],
@@ -128,6 +132,7 @@ export const GROUPS: Array<{ title: string; pages: ComponentPage[] }> = [
       page("combobox", "Combobox", "A select you can search, for one choice or many.", [
         ["basic", "Search"],
         ["multiple", "Many choices"],
+        ["rich", "Descriptions, icons and clear", "`keywords` finds an option by words it does not show."],
         ["remote", "Results from a server"],
       ], { keys: [["Up and Down", "Moves through the matches"], ["Enter", "Chooses one"], ["Esc", "Closes it"]], aka: "autocomplete multiselect typeahead" }),
       page("slider", "Slider", "A value, or a range, where close is good enough.", [
@@ -155,6 +160,7 @@ export const GROUPS: Array<{ title: string; pages: ComponentPage[] }> = [
       page("dialog", "Dialog", "A task that needs the person's full attention for a moment.", [
         ["basic", "With a form"],
         ["position", "Position and size"],
+        ["unsaved", "Unsaved changes", "While `dirty` is true, closing asks first. Close it yourself after a save, not with `DialogClose`. Drawer has it too."],
       ], { instead: [{ when: "Asking “are you sure?”", use: "confirm-dialog" }, { when: "A long form, or something to compare with the page", use: "drawer" }], keys: DIALOG, aka: "modal popup" }),
       page("confirm-dialog", "Confirm dialog", "Asks before something serious, then waits for it to finish.", [
         ["basic", "Delete", "It stays open and locked until your promise settles. If it fails, it says so and lets them retry."],
@@ -182,7 +188,7 @@ export const GROUPS: Array<{ title: string; pages: ComponentPage[] }> = [
       page("progress", "Progress", "How much is done, when you know.", [["basic", "Upload"]], { instead: [{ when: "You do not know how long", use: "spinner" }], aka: "bar loading" }),
       page("spinner", "Spinner", "Something is happening, for an unknown time.", [["basic", "Sizes"], ["overlay", "Over content"]], { instead: [{ when: "Content is loading into a known layout", use: "skeleton" }], aka: "loadingoverlay loader" }),
       page("skeleton", "Skeleton", "The shape of content before it arrives, so nothing jumps.", [["basic", "A list"]], { aka: "placeholder loading shimmer" }),
-      page("empty-state", "Empty state", "What to show when there is nothing yet, and what to do about it.", [["basic", "With an action"], ["plain", "Inside a panel"]], { aka: "blank zero no results" }),
+      page("empty-state", "Empty state", "What to show when there is nothing yet, and what to do about it.", [["basic", "With an action"], ["error", "When loading failed"], ["plain", "Inside a panel"]], { aka: "blank zero no results" }),
     ],
   },
   {

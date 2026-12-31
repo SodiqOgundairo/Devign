@@ -2,7 +2,10 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "../lib/utils";
+import { GuardedRoot, UnsavedQuestion, type GuardedRootProps } from "../lib/unsaved";
 import type { GlassLevel } from "./card";
+
+export type DrawerProps = GuardedRootProps;
 
 /**
  * Drawer / Sheet — slides in from any edge.
@@ -24,7 +27,8 @@ import type { GlassLevel } from "./card";
  *   </Drawer>
  */
 
-const Drawer = DialogPrimitive.Root;
+/** Set `dirty` while there are unsaved changes, and closing asks first. */
+const Drawer = GuardedRoot;
 const DrawerTrigger = DialogPrimitive.Trigger;
 const DrawerClose = DialogPrimitive.Close;
 
@@ -170,6 +174,7 @@ const DrawerContent = React.forwardRef<
           {...(props as any)}
         >
           {children}
+          <UnsavedQuestion />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     );

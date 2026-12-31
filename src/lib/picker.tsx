@@ -65,25 +65,38 @@ PickerTrigger.displayName = "PickerTrigger";
 /** Puts a Clear button over the trigger. Without `onClear` it adds nothing. */
 export function Clearable({
   onClear,
+  show,
   label,
+  className,
   children,
 }: {
   onClear?: () => void;
+  /** Whether there is something to clear. */
+  show: boolean;
   label: string;
+  className?: string;
   children: React.ReactNode;
 }) {
+  const box = React.useRef<HTMLDivElement>(null);
   if (!onClear) return <>{children}</>;
   return (
-    <div className="relative w-full">
+    // Stays when `show` changes, so the trigger is not remounted.
+    <div ref={box} className={cn("relative w-full", className)}>
       {children}
-      <button
-        type="button"
-        aria-label={label}
-        onClick={onClear}
-        className="absolute right-9 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <X aria-hidden="true" className="h-3.5 w-3.5" />
-      </button>
+      {show && (
+        <button
+          type="button"
+          aria-label={label}
+          onClick={() => {
+            onClear();
+            // This button is about to go; keep the keyboard where it was.
+            box.current?.querySelector("button")?.focus();
+          }}
+          className="absolute right-9 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <X aria-hidden="true" className="h-3.5 w-3.5" />
+        </button>
+      )}
     </div>
   );
 }

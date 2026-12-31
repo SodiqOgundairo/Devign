@@ -35,3 +35,6 @@ export const motion: typeof baseMotion = new Proxy({} as typeof baseMotion, {
     return cache.get(tag);
   },
 });
+
+/** Quick spring that settles without overshooting. For press, hover and slide. */
+export const settle = { type: "spring", stiffness: 400, damping: 40 } as const;

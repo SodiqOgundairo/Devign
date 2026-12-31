@@ -20,11 +20,11 @@ export interface PasswordInputProps
 }
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ showLabel = "Show password", inputSize, disabled, className, ...props }, ref) => {
+  ({ showLabel = "Show password", inputSize, disabled, className, wrapperClassName, ...props }, ref) => {
     const [shown, setShown] = React.useState(false);
     const Icon = shown ? EyeOff : Eye;
     return (
-      <div className="relative w-full">
+      <div className={cn("relative w-full", wrapperClassName)}>
         <Input
           ref={ref}
           type={shown ? "text" : "password"}

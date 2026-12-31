@@ -9,8 +9,10 @@ React components built on Radix, Tailwind CSS v4 and Motion. Accessible, light a
 **[See every component live at devign.gr8qm.com](https://devign.gr8qm.com)**
 
 ```bash
-npm install devign
+npm install https://github.com/SodiqOgundairo/Devign/releases/download/v3.3.0/devign-3.3.0.tgz
 ```
+
+3.3 is not on npm yet, where `devign` is still 3.1. Install it from GitHub for now.
 
 ```css
 @import "tailwindcss";
@@ -35,7 +37,7 @@ Coming from `yems-ui`? See [Migration](#migration-from-yems-ui).
 - [Setup](#setup)
 - [Customization (one command)](#customization)
 - [Theming](#theming)
-- [Components](#components) ([new in 3.2](#new-in-32))
+- [Components](#components) ([new in 3.2 and 3.3](#new-in-32-and-33))
 - [Dark Mode](#dark-mode)
 - [TypeScript](#typescript)
 - [Fonts](#fonts)
@@ -46,11 +48,11 @@ Coming from `yems-ui`? See [Migration](#migration-from-yems-ui).
 ## Installation
 
 ```bash
-npm install devign
+npm install https://github.com/SodiqOgundairo/Devign/releases/download/v3.3.0/devign-3.3.0.tgz
 # or
-pnpm add devign
+pnpm add https://github.com/SodiqOgundairo/Devign/releases/download/v3.3.0/devign-3.3.0.tgz
 # or
-yarn add devign
+yarn add https://github.com/SodiqOgundairo/Devign/releases/download/v3.3.0/devign-3.3.0.tgz
 ```
 
 **Peer dependencies** (install if not already present):
@@ -462,13 +464,14 @@ Every component accepts a `className` prop for one-off overrides without touchin
 
 ## Components
 
-### New in 3.2
+### New in 3.2 and 3.3
 
 | Component | Use it for |
 | --- | --- |
 | `SegmentedControl` | One choice from a few, all in view |
 | `RadioCard` | Radio options with a description or price |
 | `CheckboxField`, `SwitchField`, `CheckboxGroup` | Choices with label, help and error wired in |
+| `PhoneInput` (3.3) | A phone number with its country code, saved in international form |
 | `SearchInput`, `PasswordInput`, `CurrencyInput` | Search with clear, password with show, money by locale |
 | `InputOTP` | One-time codes, with paste and autofill |
 | `TagsInput` | A list of short typed values |
@@ -486,6 +489,10 @@ Every component accepts a `className` prop for one-off overrides without touchin
 ```tsx
 <FormField label="Amount" hint="Before VAT" required>
   <CurrencyInput currency="GBP" locale="en-GB" />
+</FormField>
+
+<FormField label="Phone">
+  <PhoneInput defaultCountry="GB" />
 </FormField>
 
 <FormField label="Password" error="Use at least 12 characters">
@@ -852,10 +859,11 @@ const [value, setValue] = useState("");
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `options` | `ComboboxOption[]` | required | `{ value, label, group?, disabled? }` |
+| `options` | `ComboboxOption[]` | required | `{ value, label, description?, icon?, keywords?, group?, disabled? }` |
 | `value` | `string \| string[]` | n/a | Controlled value (`string[]` when `multiple`) |
 | `onValueChange` | `(value: string \| string[]) => void` | n/a | Selection callback |
 | `multiple` | `boolean` | `false` | Multi-select with removable chips |
+| `clearable` | `boolean` | `false` | Clear button while something is chosen |
 | `searchable` | `boolean` | `true` | Show the search input |
 | `onSearch` | `(query: string) => void` | n/a | Async search; disables internal filtering |
 | `loading` | `boolean` | `false` | Loading state |
@@ -1223,7 +1231,7 @@ const [style, setStyle] = useState<string | string[]>(["bold"]);
 | `Breadcrumbs`  | `Breadcrumbs`                                                                 | Accepts `items: { label, href? }[]`                |
 | `Checkbox`     | `Checkbox`                                                                    | Controlled via `checked` + `onCheckedChange`       |
 | `DropdownMenu` | `DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem`    | Radix-based                                        |
-| `EmptyState`   | `EmptyState`                                                                  | Props: `title`, `description`, `icon`, `action`    |
+| `EmptyState`   | `EmptyState`                                                                  | Props: `title`, `description`, `icon`, `action`, `tone="error"` for failed loads |
 | `Pagination`   | `Pagination`                                                                  | Props: `currentPage`, `totalPages`, `onPageChange` |
 | `Popover`      | `Popover, PopoverTrigger, PopoverContent`                                     | Radix-based                                        |
 | `Progress`     | `Progress`                                                                    | Accepts `value` (0 to 100)                            |
@@ -1420,7 +1428,7 @@ Devign is the successor to `yems-ui`. The API is **100% backward compatible**: a
 
 ```bash
 npm uninstall yems-ui
-npm install devign
+npm install https://github.com/SodiqOgundairo/Devign/releases/download/v3.3.0/devign-3.3.0.tgz
 ```
 
 2. **Find and replace imports** in your codebase:

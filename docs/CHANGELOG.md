@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.3.0] - 2026-12-31
+
+No API was removed or renamed.
+
+### Worth checking when you upgrade
+
+- **Fields no longer grow on focus**, and icons inside them stay still.
+- **Buttons, tabs, toggles, cards and avatars** settle without bouncing past their size.
+- `libphonenumber-js` is a new dependency. Only `PhoneInput` loads it, after the page has loaded.
+
+### Added
+
+- `PhoneInput`: country code and number in one field. Takes local and pasted international numbers, checks them for the country and gives you the international form.
+- Combobox options take `description`, `icon` and `keywords`. `clearable` adds a clear button.
+- `dirty` on Dialog and Drawer: closing asks before throwing away changes, and so does reloading the page. `unsavedText` changes the wording.
+- `tone="error"` on EmptyState, and its `description` takes any content.
+- `wrapperClassName` on Input, Textarea, SearchInput and PasswordInput, for a field that is not full width.
+- `zIndex` on AlertDialogContent.
+
+### Fixed
+
+- Clearing a date, time or range picker keeps keyboard focus on the field.
+- The Combobox search box no longer makes iPhones zoom in.
+
 ## [3.2.0] - 2026-12-30
 
 No API was removed or renamed.

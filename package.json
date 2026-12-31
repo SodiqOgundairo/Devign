@@ -1,6 +1,6 @@
 {
   "name": "devign",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "React components on Radix, Tailwind CSS v4 and Motion: accessible, themeable from a few tokens, light and dark",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -112,6 +112,7 @@
     "@radix-ui/react-tooltip": "^1.1.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "libphonenumber-js": "^1.13.12",
     "lucide-react": "^0.468.0",
     "motion": "^12.0.0",
     "tailwind-merge": "^3.7.3",

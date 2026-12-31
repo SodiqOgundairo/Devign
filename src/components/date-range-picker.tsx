@@ -98,7 +98,7 @@ const DateRangePicker = React.forwardRef<HTMLButtonElement, DateRangePickerProps
           setHover(null);
         }}
       >
-        <Clearable onClear={value && !disabled ? onClear : undefined} label="Clear dates">
+        <Clearable onClear={onClear} show={!!value && !disabled} label="Clear dates">
           <PopoverPrimitive.Trigger asChild disabled={disabled}>
             <PickerTrigger
               ref={ref}

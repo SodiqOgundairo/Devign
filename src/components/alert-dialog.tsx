@@ -19,10 +19,13 @@ const AlertDialogContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content> & {
     /** Classes for the backdrop. */
     overlayClassName?: string;
+    /** Stacking order of this one. Default: the `--z-dialog` token. */
+    zIndex?: number;
   }
->(({ className, overlayClassName, ...props }, ref) => (
+>(({ className, overlayClassName, zIndex, style, ...props }, ref) => (
   <AlertDialogPortal>
     <AlertDialogPrimitive.Overlay
+      style={zIndex === undefined ? undefined : { zIndex }}
       className={cn(
         "fixed inset-0 z-overlay z-[var(--z-overlay,200)] bg-black/50 backdrop-blur-sm",
         "data-[state=open]:animate-in data-[state=closed]:animate-out",
@@ -41,6 +44,7 @@ const AlertDialogContent = React.forwardRef<
         "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
         className,
       )}
+      style={zIndex === undefined ? style : { zIndex, ...style }}
       {...props}
     />
   </AlertDialogPortal>

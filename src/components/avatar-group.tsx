@@ -1,5 +1,5 @@
 import * as React from "react";
-import { motion } from "../lib/motion";
+import { motion, settle } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
 
@@ -48,10 +48,8 @@ const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{
+              ...settle,
               delay: i * 0.05,
-              type: "spring",
-              stiffness: 400,
-              damping: 20,
             }}
             whileHover={{ zIndex: 10, scale: 1.15, translateY: -4 }}
             className="relative ring-2 ring-background rounded-full"

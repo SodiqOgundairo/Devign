@@ -2,7 +2,7 @@ import * as React from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Check, ChevronDown, Loader2, Search, X } from "lucide-react";
 import { useFieldControl } from "../lib/field";
-import type { TriggerAttributes } from "../lib/picker";
+import { Clearable, type TriggerAttributes } from "../lib/picker";
 import { cn } from "../lib/utils";
 
 /**
@@ -17,6 +17,12 @@ import { cn } from "../lib/utils";
 export interface ComboboxOption {
   value: string;
   label: string;
+  /** Second line under the label. Searched too. */
+  description?: string;
+  /** Shown before the label, and in the field once chosen. */
+  icon?: React.ReactNode;
+  /** Other words that should find this option. */
+  keywords?: string[];
   /** Optional group heading. Options sharing a group render together. */
   group?: string;
   disabled?: boolean;
@@ -30,6 +36,10 @@ export interface ComboboxProps extends Omit<TriggerAttributes, "className"> {
   onValueChange?: (value: string | string[]) => void;
   /** Allow selecting multiple options. Default: false. */
   multiple?: boolean;
+  /** Shows a clear button while something is chosen. Default: false. */
+  clearable?: boolean;
+  /** Name of the clear button. Default: "Clear selection". */
+  clearLabel?: string;
   /** Show the search input. Default: true. */
   searchable?: boolean;
   /**
@@ -60,6 +70,14 @@ export interface ComboboxProps extends Omit<TriggerAttributes, "className"> {
   }) => React.ReactNode;
 }
 
+function OptionIcon({ children }: { children: React.ReactNode }) {
+  return (
+    <span aria-hidden="true" className="inline-flex shrink-0 items-center [&_svg]:h-4 [&_svg]:w-4">
+      {children}
+    </span>
+  );
+}
+
 function toArray(v: string | string[] | undefined): string[] {
   if (v == null) return [];
   return Array.isArray(v) ? v : [v];
@@ -73,6 +91,8 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       defaultValue,
       onValueChange,
       multiple = false,
+      clearable = false,
+      clearLabel = "Clear selection",
       searchable = true,
       onSearch,
       loading = false,
@@ -126,8 +146,12 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
     // Internal filter is skipped when onSearch is provided (parent controls options).
     const filtered = React.useMemo(() => {
       if (onSearch || !searchable || query.trim() === "") return options;
-      const q = query.toLowerCase();
-      return options.filter((o) => o.label.toLowerCase().includes(q));
+      const q = query.trim().toLowerCase();
+      return options.filter((o) =>
+        [o.label, o.description, ...(o.keywords ?? [])].some((text) =>
+          text?.toLowerCase().includes(q),
+        ),
+      );
     }, [options, query, onSearch, searchable]);
 
     // Preserve insertion order while collecting groups.
@@ -208,7 +232,12 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       if (selectedOptions.length === 0)
         return <span className="text-muted-foreground">{placeholder}</span>;
       if (!multiple)
-        return <span className="line-clamp-1">{selectedOptions[0]?.label}</span>;
+        return (
+          <span className="flex min-w-0 items-center gap-2">
+            {selectedOptions[0]?.icon && <OptionIcon>{selectedOptions[0].icon}</OptionIcon>}
+            <span className="truncate">{selectedOptions[0]?.label}</span>
+          </span>
+        );
       const shown = selectedOptions.slice(0, maxDisplay);
       const extra = selectedOptions.length - shown.length;
       return (
@@ -244,6 +273,8 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
     const optionId = (i: number) => `${listId}-${i}`;
     const activeId = flatList.length > 0 ? optionId(highlight) : undefined;
 
+    const canClear = clearable && selectedValues.some(Boolean) && !disabled;
+
     // Tracks the cumulative render position so it lines up with flatList/highlight.
     let renderIndex = -1;
 
@@ -255,6 +286,11 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
           if (!o) setQuery("");
         }}
       >
+        <Clearable
+          onClear={clearable ? () => commitValue([]) : undefined}
+          show={canClear}
+          label={clearLabel}
+        >
         <PopoverPrimitive.Trigger asChild>
           <button
             ref={ref}
@@ -285,12 +321,13 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
               className,
             )}
           >
-            <span className="flex min-w-0 flex-1 items-center text-left">
+            <span className={cn("flex min-w-0 flex-1 items-center text-left", canClear && "pr-7")}>
               {triggerContent()}
             </span>
             <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 opacity-50" />
           </button>
         </PopoverPrimitive.Trigger>
+        </Clearable>
         {name &&
           (multiple ? selectedValues : [selectedValues[0] ?? ""]).map((v) => (
             <input key={v} type="hidden" name={name} value={v} disabled={disabled} />
@@ -312,7 +349,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
             )}
           >
             {searchable && (
-              <div className="flex items-center border-b border-border px-3">
+              <div className="flex items-center border-b border-border px-3 focus-within:border-primary">
                 {loading ? (
                   <Loader2 className="h-4 w-4 shrink-0 animate-spin opacity-50" />
                 ) : (
@@ -330,7 +367,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
                   onChange={(e) => handleQueryChange(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder={searchPlaceholder}
-                  className="flex h-10 w-full bg-transparent px-2 text-sm outline-none placeholder:text-muted-foreground"
+                  className="flex h-10 w-full bg-transparent px-2 text-base outline-none ring-0 ring-offset-0 md:text-sm placeholder:text-muted-foreground"
                 />
               </div>
             )}
@@ -371,6 +408,9 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
                           key={o.value}
                           id={optionId(idx)}
                           role="option"
+                          // The description is read after the name, not as part of it.
+                          aria-labelledby={o.description ? `${optionId(idx)}-label` : undefined}
+                          aria-describedby={o.description ? `${optionId(idx)}-about` : undefined}
                           aria-disabled={o.disabled || undefined}
                           aria-selected={isSelected}
                           data-active={isActive ? "true" : undefined}
@@ -380,7 +420,7 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
                             handleSelect(o);
                           }}
                           className={cn(
-                            "relative flex cursor-pointer select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none",
+                            "relative flex cursor-pointer select-none items-center gap-2 rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none",
                             isActive && "bg-accent text-accent-foreground",
                             o.disabled && "pointer-events-none opacity-50",
                           )}
@@ -388,7 +428,20 @@ const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
                           <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
                             {isSelected && <Check className="h-4 w-4" />}
                           </span>
-                          {o.label}
+                          {o.icon && <OptionIcon>{o.icon}</OptionIcon>}
+                          <span className="min-w-0">
+                            <span id={`${optionId(idx)}-label`} className="block">
+                              {o.label}
+                            </span>
+                            {o.description && (
+                              <span
+                                id={`${optionId(idx)}-about`}
+                                className={cn("block text-xs", !isActive && "text-muted-foreground")}
+                              >
+                                {o.description}
+                              </span>
+                            )}
+                          </span>
                         </div>
                       );
                     })}

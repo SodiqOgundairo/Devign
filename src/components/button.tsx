@@ -2,7 +2,7 @@ import * as React from "react";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import type { VariantProps } from "class-variance-authority";
 import { type HTMLMotionProps } from "motion/react";
-import { motion } from "../lib/motion";
+import { motion, settle } from "../lib/motion";
 import { Loader2 } from "lucide-react";
 import { useAnimated } from "../lib/config";
 import { buttonVariants } from "../lib/button-variants";
@@ -132,7 +132,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         onClick={handleClick}
         whileHover={{ scale: inert ? 1 : 1.03 }}
         whileTap={{ scale: inert ? 1 : 0.97 }}
-        transition={{ type: "spring", stiffness: 400, damping: 17 }}
+        transition={settle}
         {...(props as unknown as HTMLMotionProps<"button">)}
       >
         {content}

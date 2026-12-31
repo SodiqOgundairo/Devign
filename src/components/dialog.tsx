@@ -2,7 +2,10 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "../lib/utils";
+import { GuardedRoot, UnsavedQuestion, type GuardedRootProps } from "../lib/unsaved";
 import type { GlassLevel } from "./card";
+
+export type DialogProps = GuardedRootProps;
 
 /**
  * Dialog (Modal) — glass is opt-in, position & persistent support.
@@ -14,7 +17,8 @@ import type { GlassLevel } from "./card";
  *   hideClose  — hide just the X button but still allow Esc / overlay close
  */
 
-const Dialog = DialogPrimitive.Root;
+/** Set `dirty` while there are unsaved changes, and closing asks first. */
+const Dialog = GuardedRoot;
 const DialogTrigger = DialogPrimitive.Trigger;
 const DialogPortal = DialogPrimitive.Portal;
 const DialogClose = DialogPrimitive.Close;
@@ -141,6 +145,7 @@ const DialogContent = React.forwardRef<
         {...(props as any)}
       >
         {children}
+        <UnsavedQuestion zIndex={zIndex} />
         {showClose && (
           <DialogPrimitive.Close className="absolute right-4 top-4 rounded-lg p-2 hover:bg-muted/50 transition-colors ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
             <X className="h-4 w-4" />

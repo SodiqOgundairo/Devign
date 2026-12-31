@@ -1,4 +1,4 @@
-import { motion } from "../lib/motion";
+import { motion, settle } from "../lib/motion";
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { cn } from "../lib/utils";
@@ -44,7 +44,7 @@ const TabsTrigger = React.forwardRef<
       initial={{ scale: 1 }}
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      transition={{ type: "spring", stiffness: 400, damping: 17 }}
+      transition={settle}
     >
       {children}
     </motion.span>

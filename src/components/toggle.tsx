@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { motion } from "../lib/motion";
+import { motion, settle } from "../lib/motion";
 import { useAnimated } from "../lib/config";
 import { cn } from "../lib/utils";
 
@@ -105,7 +105,7 @@ const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(
 
     const Comp = animated ? motion.button : "button";
     const motionProps = animated
-      ? { whileTap: { scale: 0.95 }, transition: { type: "spring", stiffness: 400, damping: 17 } }
+      ? { whileTap: { scale: 0.95 }, transition: settle }
       : {};
 
     return (

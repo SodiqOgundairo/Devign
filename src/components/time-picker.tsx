@@ -187,7 +187,7 @@ const TimePicker = React.forwardRef<HTMLButtonElement, TimePickerProps>(
 
     return (
       <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
-        <Clearable onClear={parsed && !disabled ? onClear : undefined} label="Clear time">
+        <Clearable onClear={onClear} show={!!parsed && !disabled} label="Clear time">
           <PopoverPrimitive.Trigger asChild disabled={disabled}>
             <PickerTrigger
               ref={ref}

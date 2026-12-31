@@ -32,6 +32,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
       inputSize,
       disabled,
       className,
+      wrapperClassName,
       ...props
     },
     ref,
@@ -47,7 +48,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
     };
 
     return (
-      <div className="relative w-full">
+      <div className={cn("relative w-full", wrapperClassName)}>
         <Input
           ref={mergedRef}
           type="search"

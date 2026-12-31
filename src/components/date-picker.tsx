@@ -72,7 +72,7 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
 
     return (
       <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
-        <Clearable onClear={value && !disabled ? onClear : undefined} label="Clear date">
+        <Clearable onClear={onClear} show={!!value && !disabled} label="Clear date">
           <PopoverPrimitive.Trigger asChild disabled={disabled}>
             <PickerTrigger
               ref={ref}

@@ -101,6 +101,8 @@ export interface InputProps
    * Set to `false` to disable glass on any variant.
    */
   glass?: GlassLevel | false;
+  /** Classes for the box around the field and its message, such as `w-40`. */
+  wrapperClassName?: string;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -120,13 +122,11 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       disabled,
       glass,
       id,
-      onFocus,
-      onBlur,
+      wrapperClassName,
       ...props
     },
     ref,
   ) => {
-    const [isFocused, setIsFocused] = React.useState(false);
     const messageId = React.useId();
     const invalid = !!error || state === "error";
     const field = useFieldControl(
@@ -153,14 +153,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       : null;
 
     return (
-      <div className="w-full">
-        <motion.div
-          className="relative flex items-center"
-          animate={{
-            scale: isFocused ? 1.01 : 1,
-          }}
-          transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        >
+      <div className={cn("w-full", wrapperClassName)}>
+        <div className="relative flex items-center">
           {/* Left Addon */}
           {leftAddon && (
             <div className="flex items-center border border-r-0 border-border rounded-l-xl px-3 self-stretch bg-muted">
@@ -168,18 +162,11 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             </div>
           )}
 
-          {/* Left Icon with animation */}
+          {/* Left Icon */}
           {leftIcon && !leftAddon && (
-            <motion.div
-              className="absolute left-3 text-muted-foreground pointer-events-none"
-              animate={{
-                x: isFocused ? 2 : 0,
-                scale: isFocused ? 1.1 : 1,
-              }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            >
+            <div className="absolute left-3 text-muted-foreground pointer-events-none">
               {leftIcon}
-            </motion.div>
+            </div>
           )}
 
           <input
@@ -197,28 +184,13 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             disabled={disabled}
             {...(props as any)}
             {...field}
-            onFocus={(e) => {
-              setIsFocused(true);
-              onFocus?.(e);
-            }}
-            onBlur={(e) => {
-              setIsFocused(false);
-              onBlur?.(e);
-            }}
           />
 
-          {/* Right Icon with animation */}
+          {/* Right Icon */}
           {rightIcon && !rightAddon && (
-            <motion.div
-              className="absolute right-3 text-muted-foreground pointer-events-none"
-              animate={{
-                x: isFocused ? -2 : 0,
-                scale: isFocused ? 1.1 : 1,
-              }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            >
+            <div className="absolute right-3 text-muted-foreground pointer-events-none">
               {rightIcon}
-            </motion.div>
+            </div>
           )}
 
           {/* Right Addon */}
@@ -227,7 +199,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               {rightAddon}
             </div>
           )}
-        </motion.div>
+        </div>
 
         {/* Error Message with slide animation */}
         {error && (
@@ -362,11 +334,12 @@ export interface TextareaProps
   error?: string;
   hint?: string;
   glass?: GlassLevel | false;
+  /** Classes for the box around the field and its message, such as `w-40`. */
+  wrapperClassName?: string;
 }
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, variant = "default", state, error, hint, glass, id, onFocus, onBlur, ...props }, ref) => {
-    const [isFocused, setIsFocused] = React.useState(false);
+  ({ className, variant = "default", state, error, hint, glass, id, wrapperClassName, ...props }, ref) => {
     const messageId = React.useId();
     const invalid = !!error || state === "error";
     const field = useFieldControl(
@@ -386,26 +359,17 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     const glassClass = resolvedGlass ? inputGlassClasses[resolvedGlass] : null;
 
     return (
-      <div className="w-full">
+      <div className={cn("w-full", wrapperClassName)}>
         <textarea
           className={cn(
             inputVariants({ variant, state: currentState }),
             glassClass,
-            "min-h-[80px] resize-y transition-transform duration-200",
-            isFocused && "scale-[1.01]",
+            "min-h-[80px] resize-y",
             className,
           )}
           ref={ref}
           {...(props as any)}
           {...field}
-          onFocus={(e) => {
-            setIsFocused(true);
-            onFocus?.(e);
-          }}
-          onBlur={(e) => {
-            setIsFocused(false);
-            onBlur?.(e);
-          }}
         />
         {error && (
           <motion.p
